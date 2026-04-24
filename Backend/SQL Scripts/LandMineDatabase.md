@@ -1,9 +1,12 @@
+USE LandMineDB;
+
+<!-- Create the databse tables -->
 CREATE TABLE `LandMineDB`.`User` (
   `UserID` INT NOT NULL AUTO_INCREMENT,
   `FirstName` VARCHAR(45) NOT NULL,
   `Surname` VARCHAR(45) NOT NULL,
   `Email` VARCHAR(45) NOT NULL,
-  `PasswordHash` VARCHAR(45) NOT NULL,
+  `PasswordHash` VARCHAR(255) NOT NULL,
   `PhoneNumber` VARCHAR(45) NOT NULL,
   `UserType` VARCHAR(45) NOT NULL,
   PRIMARY KEY (`UserID`));
@@ -85,3 +88,73 @@ CREATE TABLE `LandMineDB`.`Agency` (
   PRIMARY KEY (`SellerID`, `AgencyID`),
 FOREIGN KEY(`SellerID`) REFERENCES `Seller`(`SellerID`),
 FOREIGN KEY(`AgencyID`) REFERENCES `Agency`(`AgencyID`));
+
+<!-- Alter the foreign key constraints to cascade deletion queries -->
+ALTER TABLE Buyer
+DROP FOREIGN KEY Buyer_ibfk_1,
+ADD CONSTRAINT fk_buyer_user
+FOREIGN KEY (UserID) REFERENCES User(UserID)
+ON DELETE CASCADE;
+
+ALTER TABLE Seller
+DROP FOREIGN KEY Seller_ibfk_1,
+ADD CONSTRAINT fk_seller_user
+FOREIGN KEY (UserID) REFERENCES User(UserID)
+ON DELETE CASCADE;
+
+ALTER TABLE Admin
+DROP FOREIGN KEY Admin_ibfk_1,
+ADD CONSTRAINT fk_admin_user
+FOREIGN KEY (UserID) REFERENCES User(UserID)
+ON DELETE CASCADE;
+
+ALTER TABLE PropertyListing
+DROP FOREIGN KEY PropertyListing_ibfk_1,
+ADD CONSTRAINT fk_listing_seller
+FOREIGN KEY (SellerID) REFERENCES Seller(SellerID)
+ON DELETE CASCADE;
+
+ALTER TABLE PropertyListing
+DROP FOREIGN KEY PropertyListing_ibfk_2,
+ADD CONSTRAINT fk_listing_tier
+FOREIGN KEY (TierID) REFERENCES ListingTier(TierID)
+ON DELETE RESTRICT;
+
+ALTER TABLE PropertyAmenity
+DROP FOREIGN KEY PropertyAmenity_ibfk_1,
+ADD CONSTRAINT fk_pa_listing
+FOREIGN KEY (ListingID) REFERENCES PropertyListing(ListingID)
+ON DELETE CASCADE;
+
+ALTER TABLE PropertyAmenity
+DROP FOREIGN KEY PropertyAmenity_ibfk_2,
+ADD CONSTRAINT fk_pa_amenity
+FOREIGN KEY (AmenityID) REFERENCES Amenity(AmenityID)
+ON DELETE CASCADE;
+
+ALTER TABLE SavedProperty
+DROP FOREIGN KEY SavedProperty_ibfk_1,
+ADD CONSTRAINT fk_saved_buyer
+FOREIGN KEY (BuyerID) REFERENCES Buyer(BuyerID)
+ON DELETE CASCADE;
+
+ALTER TABLE SavedProperty
+DROP FOREIGN KEY SavedProperty_ibfk_2,
+ADD CONSTRAINT fk_saved_listing
+FOREIGN KEY (ListingID) REFERENCES PropertyListing(ListingID)
+ON DELETE CASCADE;
+
+ALTER TABLE SellerAgency
+DROP FOREIGN KEY SellerAgency_ibfk_1,
+ADD CONSTRAINT fk_sa_seller
+FOREIGN KEY (SellerID) REFERENCES Seller(SellerID)
+ON DELETE CASCADE;
+
+ALTER TABLE SellerAgency
+DROP FOREIGN KEY SellerAgency_ibfk_2,
+ADD CONSTRAINT fk_sa_agency
+FOREIGN KEY (AgencyID) REFERENCES Agency(AgencyID)
+ON DELETE CASCADE;
+
+<!-- Alter the Email column to ensure each one is unique -->
+ALTER TABLE User ADD UNIQUE (Email);
