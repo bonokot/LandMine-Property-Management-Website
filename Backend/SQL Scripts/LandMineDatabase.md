@@ -158,3 +158,70 @@ ON DELETE CASCADE;
 
 <!-- Alter the Email column to ensure each one is unique -->
 ALTER TABLE User ADD UNIQUE (Email);
+
+<!-- Changing status to an ENUM field -->
+ALTER TABLE PropertyListing 
+MODIFY Status ENUM('Pending', 'Approved', 'Rejected') NOT NULL DEFAULT 'Pending';
+
+<!-- Allows sellers to either be independent or have agencies -->
+ALTER TABLE PropertyListing
+ADD COLUMN AgencyID INT NULL,
+ADD FOREIGN KEY (AgencyID) REFERENCES Agency(AgencyID);
+
+<!-- Allows the upload of media on the web app -->
+CREATE TABLE Media (
+  MediaID INT AUTO_INCREMENT PRIMARY KEY,
+  ListingID INT NOT NULL,
+  Url VARCHAR(500) NOT NULL,
+  MediaType ENUM('Image', 'Video') NOT NULL DEFAULT 'Image',
+  IsPrimary BOOLEAN DEFAULT FALSE,
+  DisplayOrder INT DEFAULT 0,
+  UploadedAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+  FOREIGN KEY (ListingID)
+    REFERENCES PropertyListing(ListingID)
+    ON DELETE CASCADE
+);
+
+<!-- Insert values into listing tier table and amenities table -->
+INSERT INTO ListingTier (Name, Price, Duration, Featured) VALUES
+('Basic', 800.00, 30, FALSE),
+('Standard', 1200.00, 60, FALSE),
+('Premium', 2000.00, 90, TRUE);
+
+INSERT INTO Amenity (Name, Description) VALUES
+('WiFi', 'High-speed internet connectivity'),
+('Air Conditioning', 'Cooling system installed'),
+('Heating', 'Heating system available'),
+('Parking', 'Dedicated parking space'),
+('Garage', 'Covered vehicle storage'),
+('Swimming Pool', 'Private or shared pool'),
+('Gym', 'Fitness facility access'),
+('Security', '24/7 security services'),
+('Garden', 'Outdoor garden space'),
+('Balcony', 'Private balcony'),
+('Elevator', 'Lift access'),
+('Furnished', 'Fully furnished property'),
+('Pet Friendly', 'Pets are allowed'),
+('Laundry', 'Laundry facilities available'),
+('Fireplace', 'Indoor fireplace'),
+('Solar Panels', 'Renewable energy system'),
+('Backup Power', 'Generator or inverter backup'),
+('Water Tank', 'Water storage system'),
+('CCTV', 'Security camera system'),
+('Gated Community', 'Secure gated area');
+
+<!-- Added a unique constraint to the amenity name to avoid duplicates-->
+ALTER TABLE Amenity ADD UNIQUE (Name);
+
+<!-- Added indexes to improve query speed -->
+CREATE INDEX idx_listing_status ON PropertyListing(Status);
+CREATE INDEX idx_listing_tier ON PropertyListing(TierID);
+CREATE INDEX idx_pa_listing ON PropertyAmenity(ListingID);
+CREATE INDEX idx_pa_amenity ON PropertyAmenity(AmenityID);
+CREATE INDEX idx_media_primary ON Media(ListingID, IsPrimary);
+
+<!-- Added attributes to track deleted listings -->
+ALTER TABLE PropertyListing
+ADD IsDeleted BOOLEAN NOT NULL DEFAULT FALSE,
+ADD DeletedAt DATETIME NULL;
