@@ -1,4 +1,5 @@
 import ListingService from '../services/listingService.js';
+import { cleanupUploadedFiles } from '../utilities/fileCleanup.js';
 
 export default class ListingController {
 
@@ -28,14 +29,13 @@ export default class ListingController {
 
             const listingId = await ListingService.createListing(
                 req.user,
-                req.body
+                payload
             );
 
             res.status(201).json({
                 message: "Listing created and pending approval.",
                 listingId
             });
-
         } catch (err) {
             //cleans up the uploaded files should the database logic fail
             await cleanupUploadedFiles(req.files);
@@ -45,17 +45,21 @@ export default class ListingController {
     }
 
     static async getListings(req, res) {
-        try {
-            const listings = await ListingService.getListings(req.query);
-            res.json(listings);
-        } catch (err) {
-            res.status(500).json({ error: err.message });
-        }
+    try {
+        const listings = await ListingService.getListings(req.query);
+
+        res.json(listings);
+    } catch (err) {
+        console.error("Get listings error:", err);
+
+        res.status(500).json({
+            error: err.message
+        });
     }
+}
 
     static async getListing(req, res) {
         try {
-
             const listingId = Number(req.params.id);
 
             const listing = await ListingService.getListing(listingId);
@@ -67,7 +71,6 @@ export default class ListingController {
             }
 
             res.json(listing);
-
         } catch (err) {
             res.status(500).json({
                 error: err.message
@@ -99,16 +102,15 @@ export default class ListingController {
 
             const listingId = Number(req.params.id);
 
-            await ListingService.updateListing(
+           await ListingService.updateListing(
                 listingId,
                 req.user,
-                req.body
+                payload
             );
 
             res.json({
                 message: "Listing updated successfully"
             });
-
         } catch (err) {
             //clean up uploaded files in case of failure
             await cleanupUploadedFiles(req.files);
@@ -121,7 +123,6 @@ export default class ListingController {
 
     static async deleteListing(req, res) {
         try {
-
             const listingId = Number(req.params.id);
 
             await ListingService.deleteListing(
@@ -132,9 +133,7 @@ export default class ListingController {
             res.json({
                 message: "Listing deleted successfully"
             });
-
         } catch (err) {
-
             res.status(400).json({
                 error: err.message
             });

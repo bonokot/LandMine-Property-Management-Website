@@ -11,7 +11,6 @@ if (!fs.existsSync(uploadPath)) {
 
 //generate safer unique filenames
 const generateFilename = (originalname) => {
-
     const extension = path.extname(originalname);
 
     return `listing-${
@@ -23,7 +22,6 @@ const generateFilename = (originalname) => {
 
 //configure how files are stored
 const storage = multer.diskStorage({
-
     destination: (req, file, cb) => {
         cb(null, uploadPath);
     },
@@ -41,25 +39,17 @@ const allowedMimeTypes = [
 ];
 
 const fileFilter = (req, file, cb) => {
-
     if (!allowedMimeTypes.includes(file.mimetype)) {
 
-        return cb(
-            new Error(
-                'Only JPG, PNG, and WEBP images are allowed.'
-            )
-        );
+        return cb(new Error('Only JPG, PNG, and WEBP images are allowed.'));
     }
 
     cb(null, true);
 };
 
 const multerConfig = multer({
-
     storage,
-
     fileFilter,
-
     limits: {
         fileSize: 5 * 1024 * 1024, //5MB
         files: 10

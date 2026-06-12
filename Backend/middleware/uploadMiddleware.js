@@ -1,4 +1,3 @@
 import multerConfig from '../config/multer.js';
 
-export const uploadListingMedia =
-    multerConfig.array('media', 10);
+export const uploadListingMedia = multerConfig.array('media', 10);

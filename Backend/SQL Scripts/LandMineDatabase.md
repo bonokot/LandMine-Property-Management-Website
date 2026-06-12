@@ -54,6 +54,27 @@ CREATE TABLE `LandMineDB`.`PropertyListing` (
 FOREIGN KEY(`SellerID`) REFERENCES `Seller`(`SellerID`),
 FOREIGN KEY(`TierID`) REFERENCES `ListingTier`(`TierID`));
 
+CREATE TABLE Payment (
+    `PaymentID` INT AUTO_INCREMENT PRIMARY KEY,
+    `ListingID` INT NOT NULL,
+    `SellerID` INT NOT NULL,
+    `Amount` DECIMAL(10,0) NOT NULL,
+    `PaymentDate` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `PaymentStatus` VARCHAR(45) NOT NULL DEFAULT 'Not Paid',
+
+    CONSTRAINT fk_payment_listing
+        FOREIGN KEY (ListingID)
+        REFERENCES PropertyListing(ListingID)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+
+    CONSTRAINT fk_payment_seller
+        FOREIGN KEY (SellerID)
+        REFERENCES Seller(SellerID)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
 CREATE TABLE `LandMineDB`.`Amenity` (
   `AmenityID` INT NOT NULL AUTO_INCREMENT,
   `Name` VARCHAR(45) NOT NULL,
@@ -225,3 +246,632 @@ CREATE INDEX idx_media_primary ON Media(ListingID, IsPrimary);
 ALTER TABLE PropertyListing
 ADD IsDeleted BOOLEAN NOT NULL DEFAULT FALSE,
 ADD DeletedAt DATETIME NULL;
+
+<!-- Approval columns to track admin approval of listings -->
+ALTER TABLE PropertyListing
+ADD ApprovedBy INT NULL,
+ADD ApprovedAt DATETIME NULL,
+ADD RejectionReason VARCHAR(255) NULL;
+
+ALTER TABLE Payment
+MODIFY PaymentStatus VARCHAR(45) NOT NULL DEFAULT 'Pending';
+
+<!-- Insert values into the rest of the database tables-->
+START TRANSACTION;
+
+INSERT INTO ListingTier (Name, Price, Duration, Featured)
+SELECT 'Basic', 800.00, 30, FALSE
+WHERE NOT EXISTS (
+    SELECT 1 FROM ListingTier WHERE Name = 'Basic'
+);
+
+INSERT INTO ListingTier (Name, Price, Duration, Featured)
+SELECT 'Standard', 1200.00, 60, FALSE
+WHERE NOT EXISTS (
+    SELECT 1 FROM ListingTier WHERE Name = 'Standard'
+);
+
+INSERT INTO ListingTier (Name, Price, Duration, Featured)
+SELECT 'Premium', 2000.00, 90, TRUE
+WHERE NOT EXISTS (
+    SELECT 1 FROM ListingTier WHERE Name = 'Premium'
+);
+
+INSERT IGNORE INTO Amenity (Name, Description) VALUES
+('WiFi', 'High-speed internet connectivity'),
+('Air Conditioning', 'Cooling system installed'),
+('Heating', 'Heating system available'),
+('Parking', 'Dedicated parking space'),
+('Garage', 'Covered vehicle storage'),
+('Swimming Pool', 'Private or shared pool'),
+('Gym', 'Fitness facility access'),
+('Security', '24/7 security services'),
+('Garden', 'Outdoor garden space'),
+('Balcony', 'Private balcony'),
+('Elevator', 'Lift access'),
+('Furnished', 'Fully furnished property'),
+('Pet Friendly', 'Pets are allowed'),
+('Laundry', 'Laundry facilities available'),
+('Fireplace', 'Indoor fireplace'),
+('Solar Panels', 'Renewable energy system'),
+('Backup Power', 'Generator or inverter backup'),
+('Water Tank', 'Water storage system'),
+('CCTV', 'Security camera system'),
+('Gated Community', 'Secure gated area');
+
+INSERT INTO Agency (Name, Description, ContactInfo)
+SELECT 'Urban Nest Realty', 'Modern real estate agency specialising in city apartments and premium residential properties.', '011 456 7890'
+WHERE NOT EXISTS (
+    SELECT 1 FROM Agency WHERE Name = 'Urban Nest Realty'
+);
+
+INSERT INTO Agency (Name, Description, ContactInfo)
+SELECT 'Prime Property Group', 'Residential property agency focused on family homes and estates.', '012 345 6789'
+WHERE NOT EXISTS (
+    SELECT 1 FROM Agency WHERE Name = 'Prime Property Group'
+);
+
+INSERT INTO Agency (Name, Description, ContactInfo)
+SELECT 'Golden Key Estates', 'Agency specialising in luxury homes and investment properties.', '021 789 4561'
+WHERE NOT EXISTS (
+    SELECT 1 FROM Agency WHERE Name = 'Golden Key Estates'
+);
+
+INSERT INTO User (FirstName, Surname, Email, PasswordHash, PhoneNumber, UserType)
+VALUES
+(
+    'Thabo',
+    'Mokoena',
+    'thabo.seller@landmine.co.za',
+    '$2b$10$CwTycUXWue0Thq9StjUM0uJ8QpRHLaaDpP7SgD1J33hZSmg6K9lQi',
+    '0712345678',
+    'Seller'
+)
+ON DUPLICATE KEY UPDATE Email = Email;
+
+INSERT INTO User (FirstName, Surname, Email, PasswordHash, PhoneNumber, UserType)
+VALUES
+(
+    'Lerato',
+    'Dlamini',
+    'lerato.seller@landmine.co.za',
+    '$2b$10$CwTycUXWue0Thq9StjUM0uJ8QpRHLaaDpP7SgD1J33hZSmg6K9lQi',
+    '0723456789',
+    'Seller'
+)
+ON DUPLICATE KEY UPDATE Email = Email;
+
+INSERT INTO User (FirstName, Surname, Email, PasswordHash, PhoneNumber, UserType)
+VALUES
+(
+    'Sipho',
+    'Khumalo',
+    'sipho.seller@landmine.co.za',
+    '$2b$10$CwTycUXWue0Thq9StjUM0uJ8QpRHLaaDpP7SgD1J33hZSmg6K9lQi',
+    '0734567890',
+    'Seller'
+)
+ON DUPLICATE KEY UPDATE Email = Email;
+
+INSERT INTO User (FirstName, Surname, Email, PasswordHash, PhoneNumber, UserType)
+VALUES
+(
+    'Admin',
+    'User',
+    'admin@landmine.co.za',
+    '$2b$10$CwTycUXWue0Thq9StjUM0uJ8QpRHLaaDpP7SgD1J33hZSmg6K9lQi',
+    '0745678901',
+    'Admin'
+)
+ON DUPLICATE KEY UPDATE Email = Email;
+
+INSERT INTO Seller (UserID)
+SELECT UserID
+FROM User
+WHERE Email = 'thabo.seller@landmine.co.za'
+AND NOT EXISTS (
+    SELECT 1
+    FROM Seller
+    WHERE UserID = (
+        SELECT UserID FROM User WHERE Email = 'thabo.seller@landmine.co.za'
+    )
+);
+
+INSERT INTO Seller (UserID)
+SELECT UserID
+FROM User
+WHERE Email = 'lerato.seller@landmine.co.za'
+AND NOT EXISTS (
+    SELECT 1
+    FROM Seller
+    WHERE UserID = (
+        SELECT UserID FROM User WHERE Email = 'lerato.seller@landmine.co.za'
+    )
+);
+
+INSERT INTO Seller (UserID)
+SELECT UserID
+FROM User
+WHERE Email = 'sipho.seller@landmine.co.za'
+AND NOT EXISTS (
+    SELECT 1
+    FROM Seller
+    WHERE UserID = (
+        SELECT UserID FROM User WHERE Email = 'sipho.seller@landmine.co.za'
+    )
+);
+
+INSERT INTO Admin (UserID)
+SELECT UserID
+FROM User
+WHERE Email = 'admin@landmine.co.za'
+AND NOT EXISTS (
+    SELECT 1
+    FROM Admin
+    WHERE UserID = (
+        SELECT UserID FROM User WHERE Email = 'admin@landmine.co.za'
+    )
+);
+
+INSERT IGNORE INTO SellerAgency (SellerID, AgencyID)
+VALUES
+(
+    (
+        SELECT SellerID
+        FROM Seller
+        WHERE UserID = (
+            SELECT UserID FROM User WHERE Email = 'thabo.seller@landmine.co.za'
+        )
+    ),
+    (
+        SELECT AgencyID
+        FROM Agency
+        WHERE Name = 'Urban Nest Realty'
+    )
+);
+
+INSERT IGNORE INTO SellerAgency (SellerID, AgencyID)
+VALUES
+(
+    (
+        SELECT SellerID
+        FROM Seller
+        WHERE UserID = (
+            SELECT UserID FROM User WHERE Email = 'lerato.seller@landmine.co.za'
+        )
+    ),
+    (
+        SELECT AgencyID
+        FROM Agency
+        WHERE Name = 'Prime Property Group'
+    )
+);
+
+INSERT INTO PropertyListing (
+    SellerID,
+    TierID,
+    Title,
+    Description,
+    Price,
+    Address,
+    NumBedrooms,
+    NumBathrooms,
+    NumParkings,
+    Status,
+    AgencyID,
+    IsDeleted,
+    ApprovedBy,
+    ApprovedAt
+)
+VALUES
+(
+    (
+        SELECT SellerID
+        FROM Seller
+        WHERE UserID = (
+            SELECT UserID FROM User WHERE Email = 'thabo.seller@landmine.co.za'
+        )
+    ),
+    (SELECT TierID FROM ListingTier WHERE Name = 'Premium'),
+    'Sandton Luxury Apartment',
+    'Modern apartment located in the heart of Sandton with excellent security, open-plan living, air conditioning, WiFi, and close access to shopping centres.',
+    2850000,
+    '15 Sandton Drive, Sandton, Gauteng',
+    2,
+    2,
+    2,
+    'Approved',
+    (SELECT AgencyID FROM Agency WHERE Name = 'Urban Nest Realty'),
+    FALSE,
+    (SELECT AdminID FROM Admin WHERE UserID = (SELECT UserID FROM User WHERE Email = 'admin@landmine.co.za')),
+    NOW()
+);
+
+INSERT INTO PropertyListing (
+    SellerID,
+    TierID,
+    Title,
+    Description,
+    Price,
+    Address,
+    NumBedrooms,
+    NumBathrooms,
+    NumParkings,
+    Status,
+    AgencyID,
+    IsDeleted,
+    ApprovedBy,
+    ApprovedAt
+)
+VALUES
+(
+    (
+        SELECT SellerID
+        FROM Seller
+        WHERE UserID = (
+            SELECT UserID FROM User WHERE Email = 'lerato.seller@landmine.co.za'
+        )
+    ),
+    (SELECT TierID FROM ListingTier WHERE Name = 'Premium'),
+    'Waterfall Family Home',
+    'Spacious family home in Waterfall with a private garden, swimming pool, backup power, water tank, garage, and premium finishes throughout.',
+    3950000,
+    '42 Waterfall Crescent, Midrand, Gauteng',
+    4,
+    3,
+    2,
+    'Approved',
+    (SELECT AgencyID FROM Agency WHERE Name = 'Prime Property Group'),
+    FALSE,
+    (SELECT AdminID FROM Admin WHERE UserID = (SELECT UserID FROM User WHERE Email = 'admin@landmine.co.za')),
+    NOW()
+);
+
+INSERT INTO PropertyListing (
+    SellerID,
+    TierID,
+    Title,
+    Description,
+    Price,
+    Address,
+    NumBedrooms,
+    NumBathrooms,
+    NumParkings,
+    Status,
+    AgencyID,
+    IsDeleted,
+    ApprovedBy,
+    ApprovedAt
+)
+VALUES
+(
+    (
+        SELECT SellerID
+        FROM Seller
+        WHERE UserID = (
+            SELECT UserID FROM User WHERE Email = 'sipho.seller@landmine.co.za'
+        )
+    ),
+    (SELECT TierID FROM ListingTier WHERE Name = 'Standard'),
+    'Pretoria Townhouse',
+    'Beautiful townhouse in a quiet gated community with parking, security, pet-friendly rules, and easy access to schools and main roads.',
+    1750000,
+    '8 Jacaranda Street, Pretoria, Gauteng',
+    3,
+    2,
+    1,
+    'Approved',
+    NULL,
+    FALSE,
+    (SELECT AdminID FROM Admin WHERE UserID = (SELECT UserID FROM User WHERE Email = 'admin@landmine.co.za')),
+    NOW()
+);
+
+INSERT INTO PropertyListing (
+    SellerID,
+    TierID,
+    Title,
+    Description,
+    Price,
+    Address,
+    NumBedrooms,
+    NumBathrooms,
+    NumParkings,
+    Status,
+    AgencyID,
+    IsDeleted,
+    ApprovedBy,
+    ApprovedAt
+)
+VALUES
+(
+    (
+        SELECT SellerID
+        FROM Seller
+        WHERE UserID = (
+            SELECT UserID FROM User WHERE Email = 'thabo.seller@landmine.co.za'
+        )
+    ),
+    (SELECT TierID FROM ListingTier WHERE Name = 'Premium'),
+    'Cape Town Coastal Apartment',
+    'Luxury coastal apartment with modern finishes, balcony, elevator access, air conditioning, furnishing, and walking distance to restaurants.',
+    6200000,
+    '21 Beach Road, Cape Town, Western Cape',
+    3,
+    3,
+    2,
+    'Approved',
+    (SELECT AgencyID FROM Agency WHERE Name = 'Urban Nest Realty'),
+    FALSE,
+    (SELECT AdminID FROM Admin WHERE UserID = (SELECT UserID FROM User WHERE Email = 'admin@landmine.co.za')),
+    NOW()
+);
+
+INSERT INTO PropertyListing (
+    SellerID,
+    TierID,
+    Title,
+    Description,
+    Price,
+    Address,
+    NumBedrooms,
+    NumBathrooms,
+    NumParkings,
+    Status,
+    AgencyID,
+    IsDeleted,
+    ApprovedBy,
+    ApprovedAt
+)
+VALUES
+(
+    (
+        SELECT SellerID
+        FROM Seller
+        WHERE UserID = (
+            SELECT UserID FROM User WHERE Email = 'lerato.seller@landmine.co.za'
+        )
+    ),
+    (SELECT TierID FROM ListingTier WHERE Name = 'Standard'),
+    'Randburg Family House',
+    'Well-maintained family home with a large garden, swimming pool, fireplace, pet-friendly space, and excellent entertainment areas.',
+    2400000,
+    '11 Oak Avenue, Randburg, Gauteng',
+    3,
+    2,
+    2,
+    'Approved',
+    (SELECT AgencyID FROM Agency WHERE Name = 'Prime Property Group'),
+    FALSE,
+    (SELECT AdminID FROM Admin WHERE UserID = (SELECT UserID FROM User WHERE Email = 'admin@landmine.co.za')),
+    NOW()
+);
+
+INSERT INTO PropertyListing (
+    SellerID,
+    TierID,
+    Title,
+    Description,
+    Price,
+    Address,
+    NumBedrooms,
+    NumBathrooms,
+    NumParkings,
+    Status,
+    AgencyID,
+    IsDeleted
+)
+VALUES
+(
+    (
+        SELECT SellerID
+        FROM Seller
+        WHERE UserID = (
+            SELECT UserID FROM User WHERE Email = 'sipho.seller@landmine.co.za'
+        )
+    ),
+    (SELECT TierID FROM ListingTier WHERE Name = 'Basic'),
+    'Centurion Starter Apartment',
+    'Affordable starter apartment ideal for first-time buyers or investors, with parking, security, CCTV, and WiFi-ready connectivity.',
+    980000,
+    '5 Willow Estate, Centurion, Gauteng',
+    1,
+    1,
+    1,
+    'Pending',
+    NULL,
+    FALSE
+);
+
+INSERT INTO Media (ListingID, Url, MediaType, IsPrimary, DisplayOrder)
+VALUES
+(
+    (SELECT ListingID FROM PropertyListing WHERE Title = 'Sandton Luxury Apartment'),
+    'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2',
+    'Image',
+    TRUE,
+    1
+),
+(
+    (SELECT ListingID FROM PropertyListing WHERE Title = 'Sandton Luxury Apartment'),
+    'https://images.unsplash.com/photo-1560185127-6ed189bf02f4',
+    'Image',
+    FALSE,
+    2
+),
+(
+    (SELECT ListingID FROM PropertyListing WHERE Title = 'Waterfall Family Home'),
+    'https://images.unsplash.com/photo-1564013799919-ab600027ffc6',
+    'Image',
+    TRUE,
+    1
+),
+(
+    (SELECT ListingID FROM PropertyListing WHERE Title = 'Waterfall Family Home'),
+    'https://images.unsplash.com/photo-1600585154340-be6161a56a0c',
+    'Image',
+    FALSE,
+    2
+),
+(
+    (SELECT ListingID FROM PropertyListing WHERE Title = 'Pretoria Townhouse'),
+    'https://images.unsplash.com/photo-1605276374104-dee2a0ed3cd6',
+    'Image',
+    TRUE,
+    1
+),
+(
+    (SELECT ListingID FROM PropertyListing WHERE Title = 'Cape Town Coastal Apartment'),
+    'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c',
+    'Image',
+    TRUE,
+    1
+),
+(
+    (SELECT ListingID FROM PropertyListing WHERE Title = 'Cape Town Coastal Apartment'),
+    'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3',
+    'Image',
+    FALSE,
+    2
+),
+(
+    (SELECT ListingID FROM PropertyListing WHERE Title = 'Randburg Family House'),
+    'https://images.unsplash.com/photo-1570129477492-45c003edd2be',
+    'Image',
+    TRUE,
+    1
+),
+(
+    (SELECT ListingID FROM PropertyListing WHERE Title = 'Centurion Starter Apartment'),
+    'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267',
+    'Image',
+    TRUE,
+    1
+);
+
+INSERT IGNORE INTO PropertyAmenity (ListingID, AmenityID)
+VALUES
+-- Sandton Luxury Apartment
+((SELECT ListingID FROM PropertyListing WHERE Title = 'Sandton Luxury Apartment'), (SELECT AmenityID FROM Amenity WHERE Name = 'WiFi')),
+((SELECT ListingID FROM PropertyListing WHERE Title = 'Sandton Luxury Apartment'), (SELECT AmenityID FROM Amenity WHERE Name = 'Air Conditioning')),
+((SELECT ListingID FROM PropertyListing WHERE Title = 'Sandton Luxury Apartment'), (SELECT AmenityID FROM Amenity WHERE Name = 'Security')),
+((SELECT ListingID FROM PropertyListing WHERE Title = 'Sandton Luxury Apartment'), (SELECT AmenityID FROM Amenity WHERE Name = 'Balcony')),
+((SELECT ListingID FROM PropertyListing WHERE Title = 'Sandton Luxury Apartment'), (SELECT AmenityID FROM Amenity WHERE Name = 'CCTV')),
+
+-- Waterfall Family Home
+((SELECT ListingID FROM PropertyListing WHERE Title = 'Waterfall Family Home'), (SELECT AmenityID FROM Amenity WHERE Name = 'Swimming Pool')),
+((SELECT ListingID FROM PropertyListing WHERE Title = 'Waterfall Family Home'), (SELECT AmenityID FROM Amenity WHERE Name = 'Garden')),
+((SELECT ListingID FROM PropertyListing WHERE Title = 'Waterfall Family Home'), (SELECT AmenityID FROM Amenity WHERE Name = 'Garage')),
+((SELECT ListingID FROM PropertyListing WHERE Title = 'Waterfall Family Home'), (SELECT AmenityID FROM Amenity WHERE Name = 'Solar Panels')),
+((SELECT ListingID FROM PropertyListing WHERE Title = 'Waterfall Family Home'), (SELECT AmenityID FROM Amenity WHERE Name = 'Backup Power')),
+((SELECT ListingID FROM PropertyListing WHERE Title = 'Waterfall Family Home'), (SELECT AmenityID FROM Amenity WHERE Name = 'Water Tank')),
+
+-- Pretoria Townhouse
+((SELECT ListingID FROM PropertyListing WHERE Title = 'Pretoria Townhouse'), (SELECT AmenityID FROM Amenity WHERE Name = 'Parking')),
+((SELECT ListingID FROM PropertyListing WHERE Title = 'Pretoria Townhouse'), (SELECT AmenityID FROM Amenity WHERE Name = 'Security')),
+((SELECT ListingID FROM PropertyListing WHERE Title = 'Pretoria Townhouse'), (SELECT AmenityID FROM Amenity WHERE Name = 'Pet Friendly')),
+((SELECT ListingID FROM PropertyListing WHERE Title = 'Pretoria Townhouse'), (SELECT AmenityID FROM Amenity WHERE Name = 'Gated Community')),
+
+-- Cape Town Coastal Apartment
+((SELECT ListingID FROM PropertyListing WHERE Title = 'Cape Town Coastal Apartment'), (SELECT AmenityID FROM Amenity WHERE Name = 'WiFi')),
+((SELECT ListingID FROM PropertyListing WHERE Title = 'Cape Town Coastal Apartment'), (SELECT AmenityID FROM Amenity WHERE Name = 'Air Conditioning')),
+((SELECT ListingID FROM PropertyListing WHERE Title = 'Cape Town Coastal Apartment'), (SELECT AmenityID FROM Amenity WHERE Name = 'Balcony')),
+((SELECT ListingID FROM PropertyListing WHERE Title = 'Cape Town Coastal Apartment'), (SELECT AmenityID FROM Amenity WHERE Name = 'Elevator')),
+((SELECT ListingID FROM PropertyListing WHERE Title = 'Cape Town Coastal Apartment'), (SELECT AmenityID FROM Amenity WHERE Name = 'Furnished')),
+((SELECT ListingID FROM PropertyListing WHERE Title = 'Cape Town Coastal Apartment'), (SELECT AmenityID FROM Amenity WHERE Name = 'Security')),
+
+-- Randburg Family House
+((SELECT ListingID FROM PropertyListing WHERE Title = 'Randburg Family House'), (SELECT AmenityID FROM Amenity WHERE Name = 'Swimming Pool')),
+((SELECT ListingID FROM PropertyListing WHERE Title = 'Randburg Family House'), (SELECT AmenityID FROM Amenity WHERE Name = 'Garden')),
+((SELECT ListingID FROM PropertyListing WHERE Title = 'Randburg Family House'), (SELECT AmenityID FROM Amenity WHERE Name = 'Garage')),
+((SELECT ListingID FROM PropertyListing WHERE Title = 'Randburg Family House'), (SELECT AmenityID FROM Amenity WHERE Name = 'Fireplace')),
+((SELECT ListingID FROM PropertyListing WHERE Title = 'Randburg Family House'), (SELECT AmenityID FROM Amenity WHERE Name = 'Pet Friendly')),
+
+-- Centurion Starter Apartment
+((SELECT ListingID FROM PropertyListing WHERE Title = 'Centurion Starter Apartment'), (SELECT AmenityID FROM Amenity WHERE Name = 'WiFi')),
+((SELECT ListingID FROM PropertyListing WHERE Title = 'Centurion Starter Apartment'), (SELECT AmenityID FROM Amenity WHERE Name = 'Parking')),
+((SELECT ListingID FROM PropertyListing WHERE Title = 'Centurion Starter Apartment'), (SELECT AmenityID FROM Amenity WHERE Name = 'Security')),
+((SELECT ListingID FROM PropertyListing WHERE Title = 'Centurion Starter Apartment'), (SELECT AmenityID FROM Amenity WHERE Name = 'CCTV'));
+
+INSERT INTO Payment (ListingID, SellerID, Amount, PaymentStatus)
+VALUES
+(
+    (SELECT ListingID FROM PropertyListing WHERE Title = 'Sandton Luxury Apartment'),
+    (
+        SELECT SellerID
+        FROM Seller
+        WHERE UserID = (
+            SELECT UserID FROM User WHERE Email = 'thabo.seller@landmine.co.za'
+        )
+    ),
+    2000,
+    'Paid'
+),
+(
+    (SELECT ListingID FROM PropertyListing WHERE Title = 'Waterfall Family Home'),
+    (
+        SELECT SellerID
+        FROM Seller
+        WHERE UserID = (
+            SELECT UserID FROM User WHERE Email = 'lerato.seller@landmine.co.za'
+        )
+    ),
+    2000,
+    'Paid'
+),
+(
+    (SELECT ListingID FROM PropertyListing WHERE Title = 'Pretoria Townhouse'),
+    (
+        SELECT SellerID
+        FROM Seller
+        WHERE UserID = (
+            SELECT UserID FROM User WHERE Email = 'sipho.seller@landmine.co.za'
+        )
+    ),
+    1200,
+    'Paid'
+),
+(
+    (SELECT ListingID FROM PropertyListing WHERE Title = 'Cape Town Coastal Apartment'),
+    (
+        SELECT SellerID
+        FROM Seller
+        WHERE UserID = (
+            SELECT UserID FROM User WHERE Email = 'thabo.seller@landmine.co.za'
+        )
+    ),
+    2000,
+    'Paid'
+),
+(
+    (SELECT ListingID FROM PropertyListing WHERE Title = 'Randburg Family House'),
+    (
+        SELECT SellerID
+        FROM Seller
+        WHERE UserID = (
+            SELECT UserID FROM User WHERE Email = 'lerato.seller@landmine.co.za'
+        )
+    ),
+    1200,
+    'Pending'
+),
+(
+    (SELECT ListingID FROM PropertyListing WHERE Title = 'Centurion Starter Apartment'),
+    (
+        SELECT SellerID
+        FROM Seller
+        WHERE UserID = (
+            SELECT UserID FROM User WHERE Email = 'sipho.seller@landmine.co.za'
+        )
+    ),
+    800,
+    'Pending'
+);
+
+INSERT IGNORE INTO SavedProperty (BuyerID, ListingID)
+VALUES
+(3, (SELECT ListingID FROM PropertyListing WHERE Title = 'Sandton Luxury Apartment')),
+(3, (SELECT ListingID FROM PropertyListing WHERE Title = 'Waterfall Family Home')),
+(3, (SELECT ListingID FROM PropertyListing WHERE Title = 'Cape Town Coastal Apartment'));
+
+COMMIT;

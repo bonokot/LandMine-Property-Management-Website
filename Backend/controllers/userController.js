@@ -35,7 +35,6 @@ export default class UserController {
             const userId = await UserRepository.registerUser(user);
 
             res.status(201).json({ userId, message: "User successfully registered." });
-
         } catch (err) {
             //error message if internal server error occurs
             res.status(500).json({ error: err.message });
@@ -65,7 +64,6 @@ export default class UserController {
             );
 
             res.json({ token, message: "User successfully logged in." });
-
         } catch (err) {
             res.status(500).json({ error: err.message });
         }
@@ -105,7 +103,6 @@ export default class UserController {
             await UserRepository.updateUserInfo(userId, { PasswordHash: hash });
 
             res.json({ message: "Password successfully updated." });
-
         } catch (err) {
             res.status(500).json({ error: err.message });
         }

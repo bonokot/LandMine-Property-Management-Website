@@ -1,6 +1,64 @@
 import db from '../config/database.js';
 
 class ListingRepository {
+    static async getSellerByUserId(userId) {
+        const [rows] = await db.execute(
+            `
+            SELECT SellerID
+            FROM Seller
+            WHERE UserID = ?
+            `,
+            [userId]
+        );
+
+        return rows[0] || null;
+    }
+
+    static async getTierById(tierId) {
+        const [rows] = await db.execute(
+            `
+            SELECT TierID, Name, Price, Duration, Featured
+            FROM ListingTier
+            WHERE TierID = ?
+            `,
+            [tierId]
+        );
+
+        return rows[0] || null;
+    }
+
+    static async getSellerAgencyLink(sellerId, agencyId) {
+        const [rows] = await db.execute(
+            `
+            SELECT SellerID, AgencyID
+            FROM SellerAgency
+            WHERE SellerID = ?
+            AND AgencyID = ?
+            `,
+            [sellerId, agencyId]
+        );
+
+        return rows[0] || null;
+    }
+
+    static async countAmenitiesByIds(amenityIds = []) {
+        if (!amenityIds.length) {
+            return 0;
+        }
+
+        const placeholders = amenityIds.map(() => '?').join(',');
+
+        const [rows] = await db.query(
+            `
+            SELECT COUNT(*) AS count
+            FROM Amenity
+            WHERE AmenityID IN (${placeholders})
+            `,
+            amenityIds
+        );
+
+        return rows[0].count;
+    }
 
     static async createListing({ listing, amenities = [], media = [] }) {
         const connection = await db.getConnection();
@@ -8,12 +66,24 @@ class ListingRepository {
         try {
             await connection.beginTransaction();
 
-            // Creates a listing instance in the db table
             const [result] = await connection.execute(
-                `INSERT INTO PropertyListing 
-                (SellerID, TierID, Title, Description, Price, Address,
-                 NumBedrooms, NumBathrooms, NumParkings, Status, AgencyID)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending', ?)`,
+                `
+                INSERT INTO PropertyListing 
+                (
+                    SellerID,
+                    TierID,
+                    Title,
+                    Description,
+                    Price,
+                    Address,
+                    NumBedrooms,
+                    NumBathrooms,
+                    NumParkings,
+                    Status,
+                    AgencyID
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending', ?)
+                `,
                 [
                     listing.SellerID,
                     listing.TierID,
@@ -30,36 +100,50 @@ class ListingRepository {
 
             const listingId = result.insertId;
 
-            // Maps selected amenities to the matching ones in Amenities table
             if (amenities.length) {
-                const values = amenities.map(a => [listingId, a]);
+                const amenityValues = amenities.map((amenityId) => [
+                    listingId,
+                    amenityId
+                ]);
+
                 await connection.query(
-                    `INSERT INTO PropertyAmenity (ListingID, AmenityID) VALUES ?`,
-                    [values]
+                    `
+                    INSERT INTO PropertyAmenity
+                    (ListingID, AmenityID)
+                    VALUES ?
+                    `,
+                    [amenityValues]
                 );
             }
 
-            // Uploads multiple media files for the given property
             if (media.length) {
-                const values = media.map((m, i) => [
+                const mediaValues = media.map((m, index) => [
                     listingId,
                     m.url,
                     m.type || 'Image',
                     m.isPrimary || false,
-                    m.displayOrder ?? i
+                    m.displayOrder ?? index
                 ]);
 
                 await connection.query(
-                    `INSERT INTO Media 
-                    (ListingID, Url, MediaType, IsPrimary, DisplayOrder)
-                    VALUES ?`,
-                    [values]
+                    `
+                    INSERT INTO Media
+                    (
+                        ListingID,
+                        Url,
+                        MediaType,
+                        IsPrimary,
+                        DisplayOrder
+                    )
+                    VALUES ?
+                    `,
+                    [mediaValues]
                 );
             }
 
             await connection.commit();
-            return listingId;
 
+            return listingId;
         } catch (err) {
             await connection.rollback();
             throw err;
@@ -69,10 +153,13 @@ class ListingRepository {
     }
 
     static async getListings(filters) {
-        const conditions = [`pl.Status = 'Approved'`];
+        const conditions = [
+            `pl.Status = 'Approved'`,
+            `pl.IsDeleted = FALSE`
+        ];
+
         const values = [];
 
-        //checks and applies selected filters
         if (filters.minPrice) {
             conditions.push(`pl.Price >= ?`);
             values.push(filters.minPrice);
@@ -98,59 +185,72 @@ class ListingRepository {
             values.push(filters.parkings);
         }
 
-        let havingClause = '';
-        if (filters.amenities.length > 0) {
-            havingClause = `
-                HAVING COUNT(DISTINCT 
-                    CASE WHEN a.AmenityID IN (${filters.amenities.map(() => '?').join(',')})
-                    THEN a.AmenityID END
-                ) = ?
-            `;
+        if (filters.amenities && filters.amenities.length > 0) {
+            const amenityPlaceholders = filters.amenities
+                .map(() => '?')
+                .join(',');
+
+            conditions.push(`
+                pl.ListingID IN (
+                    SELECT paFilter.ListingID
+                    FROM PropertyAmenity paFilter
+                    WHERE paFilter.AmenityID IN (${amenityPlaceholders})
+                    GROUP BY paFilter.ListingID
+                    HAVING COUNT(DISTINCT paFilter.AmenityID) = ?
+                )
+            `);
 
             values.push(...filters.amenities, filters.amenities.length);
         }
 
-        const whereClause = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
-        
-        // join statement to link relevant amenities and media to the property listings
+        const whereClause = `WHERE ${conditions.join(' AND ')}`;
+
         const query = `
             SELECT 
                 pl.ListingID,
                 pl.Title,
+                pl.Description,
                 pl.Price,
                 pl.Address,
                 pl.NumBedrooms,
                 pl.NumBathrooms,
                 pl.NumParkings,
+                pl.Status,
+                pl.CreatedDate,
+
+                lt.Name AS TierName,
+                lt.Featured AS IsFeatured,
+
                 m.Url AS PrimaryImage,
-                lt.Featured,
-                
-                JSON_ARRAYAGG(
-                    JSON_OBJECT(
-                        'AmenityID', a.AmenityID,
-                        'Name', a.Name
-                    )
-                ) AS Amenities
+
+                COALESCE(amenityData.Amenities, JSON_ARRAY()) AS Amenities
 
             FROM PropertyListing pl
 
-            LEFT JOIN ListingTier lt
+            INNER JOIN ListingTier lt
                 ON pl.TierID = lt.TierID
 
-            LEFT JOIN Media m 
-                ON pl.ListingID = m.ListingID AND m.IsPrimary = TRUE
+            LEFT JOIN Media m
+                ON pl.ListingID = m.ListingID
+                AND m.IsPrimary = TRUE
 
-            LEFT JOIN PropertyAmenity pa 
-                ON pl.ListingID = pa.ListingID
-
-            LEFT JOIN Amenity a 
-                ON pa.AmenityID = a.AmenityID
+            LEFT JOIN (
+                SELECT
+                    pa.ListingID,
+                    JSON_ARRAYAGG(
+                        JSON_OBJECT(
+                            'AmenityID', a.AmenityID,
+                            'Name', a.Name
+                        )
+                    ) AS Amenities
+                FROM PropertyAmenity pa
+                INNER JOIN Amenity a
+                    ON pa.AmenityID = a.AmenityID
+                GROUP BY pa.ListingID
+            ) amenityData
+                ON pl.ListingID = amenityData.ListingID
 
             ${whereClause}
-
-            GROUP BY pl.ListingID
-
-            ${havingClause}
 
             ORDER BY lt.Featured DESC, pl.CreatedDate DESC
 
@@ -165,7 +265,6 @@ class ListingRepository {
     }
 
     static async getListingBase(listingId) {
-
         const query = `
             SELECT
                 pl.ListingID,
@@ -179,25 +278,23 @@ class ListingRepository {
                 pl.Status,
                 pl.CreatedDate,
 
-                -- Tier
                 lt.TierID,
                 lt.Name AS TierName,
                 lt.Price AS TierPrice,
                 lt.Duration,
-                lt.Featured,
+                lt.Featured AS IsFeatured,
 
-                -- Seller
                 s.SellerID,
+                u.UserID,
                 u.FirstName,
                 u.Surname,
                 u.Email,
                 u.PhoneNumber,
 
-                -- Agency
-                a.AgencyID,
-                a.Name AS AgencyName,
-                a.Description AS AgencyDescription,
-                a.ContactInfo
+                agency.AgencyID,
+                agency.Name AS AgencyName,
+                agency.Description AS AgencyDescription,
+                agency.ContactInfo
 
             FROM PropertyListing pl
 
@@ -210,11 +307,12 @@ class ListingRepository {
             INNER JOIN ListingTier lt
                 ON pl.TierID = lt.TierID
 
-            LEFT JOIN Agency a
-                ON pl.AgencyID = a.AgencyID
+            LEFT JOIN Agency agency
+                ON pl.AgencyID = agency.AgencyID
 
             WHERE pl.ListingID = ?
             AND pl.Status = 'Approved'
+            AND pl.IsDeleted = FALSE
         `;
 
         const [rows] = await db.execute(query, [listingId]);
@@ -223,7 +321,6 @@ class ListingRepository {
     }
 
     static async getListingMedia(listingId) {
-
         const query = `
             SELECT
                 MediaID,
@@ -233,7 +330,7 @@ class ListingRepository {
                 DisplayOrder,
                 UploadedAt
 
-            FROM PropertyMedia
+            FROM Media
 
             WHERE ListingID = ?
 
@@ -245,8 +342,7 @@ class ListingRepository {
         return rows;
     }
 
-        static async getListingAmenities(listingId) {
-
+    static async getListingAmenities(listingId) {
         const query = `
             SELECT
                 a.AmenityID,
@@ -267,11 +363,11 @@ class ListingRepository {
     }
 
     static async getListingToUpdate(listingId) {
-
         const query = `
             SELECT
                 pl.ListingID,
                 pl.Status,
+                pl.IsDeleted,
                 s.SellerID,
                 u.UserID
 
@@ -284,6 +380,7 @@ class ListingRepository {
                 ON s.UserID = u.UserID
 
             WHERE pl.ListingID = ?
+            AND pl.IsDeleted = FALSE
         `;
 
         const [rows] = await db.execute(query, [listingId]);
@@ -292,14 +389,11 @@ class ListingRepository {
     }
 
     static async updateFullListing(listingId, payload) {
-
         const connection = await db.getConnection();
 
         try {
-
             await connection.beginTransaction();
 
-            //Update the base listing
             const allowedFields = [
                 'Title',
                 'Description',
@@ -316,34 +410,29 @@ class ListingRepository {
             const values = [];
 
             for (const field of allowedFields) {
-
                 if (payload[field] !== undefined) {
                     updates.push(`${field} = ?`);
-                    values.push(payload[field]);
+                    values.push(payload[field] || null);
                 }
             }
 
-            //Reset the listing status after editing
             updates.push(`Status = 'Pending'`);
+            updates.push(`ApprovedBy = NULL`);
+            updates.push(`ApprovedAt = NULL`);
+            updates.push(`RejectionReason = NULL`);
 
-            if (updates.length > 0) {
+            values.push(listingId);
 
-                values.push(listingId);
+            await connection.execute(
+                `
+                UPDATE PropertyListing
+                SET ${updates.join(', ')}
+                WHERE ListingID = ?
+                `,
+                values
+            );
 
-                await connection.execute(
-                    `
-                    UPDATE PropertyListing
-                    SET ${updates.join(', ')}
-                    WHERE ListingID = ?
-                    `,
-                    values
-                );
-            }
-
-            //Replace existing amenities with the updates amenities
-            if (payload.Amenities) {
-
-                //Remove old amenities
+            if (payload.Amenities !== undefined) {
                 await connection.execute(
                     `
                     DELETE FROM PropertyAmenity
@@ -352,14 +441,11 @@ class ListingRepository {
                     [listingId]
                 );
 
-                //Insert new amenities
                 if (payload.Amenities.length) {
-
-                    const amenityValues =
-                        payload.Amenities.map(aid => [
-                            listingId,
-                            aid
-                        ]);
+                    const amenityValues = payload.Amenities.map((amenityId) => [
+                        listingId,
+                        amenityId
+                    ]);
 
                     await connection.query(
                         `
@@ -372,33 +458,27 @@ class ListingRepository {
                 }
             }
 
-            //Replace current media with updated media
-            if (payload.Media) {
-
-                //Remove old media
+            if (payload.Media !== undefined) {
                 await connection.execute(
                     `
-                    DELETE FROM PropertyMedia
+                    DELETE FROM Media
                     WHERE ListingID = ?
                     `,
                     [listingId]
                 );
 
-                //Insert new media
                 if (payload.Media.length) {
-
-                    const mediaValues =
-                        payload.Media.map((m, i) => [
-                            listingId,
-                            m.url,
-                            m.type || 'Image',
-                            m.isPrimary || false,
-                            m.displayOrder ?? i
-                        ]);
+                    const mediaValues = payload.Media.map((m, index) => [
+                        listingId,
+                        m.url,
+                        m.type || 'Image',
+                        m.isPrimary || false,
+                        m.displayOrder ?? index
+                    ]);
 
                     await connection.query(
                         `
-                        INSERT INTO PropertyMedia
+                        INSERT INTO Media
                         (
                             ListingID,
                             Url,
@@ -413,45 +493,27 @@ class ListingRepository {
                 }
             }
 
-            //commit the changes to the database
             await connection.commit();
-
         } catch (err) {
-
             await connection.rollback();
             throw err;
-
         } finally {
-
             connection.release();
         }
     }
 
     static async deleteListing(listingId) {
-
         const connection = await db.getConnection();
 
         try {
-
             await connection.beginTransaction();
 
-            //set the listing as being deleted
             await connection.execute(
                 `
                 UPDATE PropertyListing
                 SET 
                     IsDeleted = TRUE,
-                    DeletedAt = NOW(),
-                    Status = 'Deleted'
-                WHERE ListingID = ?
-                `,
-                [listingId]
-            );
-
-            //delete relationships
-            await connection.execute(
-                `
-                DELETE FROM PropertyAmenity
+                    DeletedAt = NOW()
                 WHERE ListingID = ?
                 `,
                 [listingId]
@@ -465,23 +527,11 @@ class ListingRepository {
                 [listingId]
             );
 
-            await connection.execute(
-                `
-                DELETE FROM PropertyMedia
-                WHERE ListingID = ?
-                `,
-                [listingId]
-            );
-
             await connection.commit();
-
         } catch (err) {
-
             await connection.rollback();
             throw err;
-
         } finally {
-
             connection.release();
         }
     }

@@ -1,21 +1,63 @@
-import db from '../config/database.js';
-import listingRepo from '../repositories/listingRepository.js';
+import ListingRepository from '../repositories/listingRepository.js';
+import { cleanupFilePaths } from '../utilities/fileCleanup.js';
 
 class ListingService {
-
-    static async createListing(user, payload) {
-
-        // Ensures that the user uploading the listing is a seller
-        const [sellerRows] = await db.execute(
-            `SELECT SellerID FROM Seller WHERE UserID = ?`,
-            [user.userId]
-        );
-
-        if (!sellerRows.length) {
-            throw new Error("Only sellers are permitted to upload listings.");
+    static parseIdArray(value) {
+        if (!value) {
+            return [];
         }
 
-        const SellerID = sellerRows[0].SellerID;
+        if (Array.isArray(value)) {
+            return value.map(Number).filter(Boolean);
+        }
+
+        if (typeof value === 'string') {
+            try {
+                const parsed = JSON.parse(value);
+
+                if (Array.isArray(parsed)) {
+                    return parsed.map(Number).filter(Boolean);
+                }
+            } catch {
+                return value
+                    .split(',')
+                    .map(Number)
+                    .filter(Boolean);
+            }
+        }
+
+        return [];
+    }
+
+    static parseMediaArray(value) {
+        if (!value) {
+            return [];
+        }
+
+        if (Array.isArray(value)) {
+            return value;
+        }
+
+        if (typeof value === 'string') {
+            try {
+                const parsed = JSON.parse(value);
+                return Array.isArray(parsed) ? parsed : [];
+            } catch {
+                return [];
+            }
+        }
+
+        return [];
+    }
+
+    static async createListing(user, payload) {
+        const seller = await ListingRepository.getSellerByUserId(user.userId);
+
+        if (!seller) {
+            throw new Error('Only sellers are permitted to upload listings.');
+        }
+
+        const SellerID = seller.SellerID;
 
         const {
             TierID,
@@ -26,75 +68,92 @@ class ListingService {
             NumBedrooms,
             NumBathrooms,
             NumParkings,
-            AgencyID,
-            Amenities = [],
-            Media = []
+            AgencyID
         } = payload;
 
-        // Ensure that the selected listing tier exists in the database
-        const [tier] = await db.execute(
-            `SELECT TierID FROM ListingTier WHERE TierID = ?`,
-            [TierID]
-        );
+        const Amenities = this.parseIdArray(payload.Amenities);
+        const Media = this.parseMediaArray(payload.Media);
 
-        if (!tier.length) {
-            throw new Error("Invalid listing tier selected.");
+        if (!TierID) {
+            throw new Error('Listing tier is required.');
         }
 
-        // Validate the agency exists if one has been selected.
+        if (!Title) {
+            throw new Error('Listing title is required.');
+        }
+
+        if (!Description) {
+            throw new Error('Listing description is required.');
+        }
+
+        if (!Price) {
+            throw new Error('Listing price is required.');
+        }
+
+        if (!Address) {
+            throw new Error('Listing address is required.');
+        }
+
+        if (!NumBedrooms) {
+            throw new Error('Number of bedrooms is required.');
+        }
+
+        if (!NumBathrooms) {
+            throw new Error('Number of bathrooms is required.');
+        }
+
+        const tier = await ListingRepository.getTierById(Number(TierID));
+
+        if (!tier) {
+            throw new Error('Invalid listing tier selected.');
+        }
+
         if (AgencyID) {
-            const [agency] = await db.execute(
-                `SELECT * FROM SellerAgency 
-                 WHERE SellerID = ? AND AgencyID = ?`,
-                [SellerID, AgencyID]
+            const agencyLink = await ListingRepository.getSellerAgencyLink(
+                SellerID,
+                Number(AgencyID)
             );
 
-            if (!agency.length) {
-                throw new Error("Seller not linked to this agency.");
+            if (!agencyLink) {
+                throw new Error('Seller not linked to this agency.');
             }
         }
 
-        // Ensure that at least one media file has been uploaded.
         if (!Media.length) {
-            throw new Error("At least one media file required");
+            throw new Error('At least one media file is required.');
         }
 
-        //Ensure one primary image is selected
-        const primaryCount = Media.filter(m => m.isPrimary).length;
+        const primaryCount = Media.filter((m) => m.isPrimary).length;
 
         if (primaryCount > 1) {
-            throw new Error("Only one primary image allowed");
+            throw new Error('Only one primary image is allowed.');
         }
 
         if (primaryCount === 0) {
             Media[0].isPrimary = true;
         }
 
-        // Ensure that the selected amenities exist
         if (Amenities.length) {
-            const [rows] = await db.query(
-                `SELECT AmenityID FROM Amenity WHERE AmenityID IN (?)`,
-                [Amenities]
-            );
+            const validAmenityCount =
+                await ListingRepository.countAmenitiesByIds(Amenities);
 
-            if (rows.length !== Amenities.length) {
-                throw new Error("Invalid amenities provided");
+            if (validAmenityCount !== Amenities.length) {
+                throw new Error('Invalid amenities provided.');
             }
         }
 
-        // Make a call to the listing repo to create the listing.
-        return await listingRepo.createListing({
+        return await ListingRepository.createListing({
             listing: {
                 SellerID,
-                TierID,
+                TierID: Number(TierID),
                 Title,
                 Description,
-                Price,
+                Price: Number(Price),
                 Address,
-                NumBedrooms,
-                NumBathrooms,
-                NumParkings,
-                AgencyID
+                NumBedrooms: Number(NumBedrooms),
+                NumBathrooms: Number(NumBathrooms),
+                NumParkings: NumParkings ? Number(NumParkings) : 0,
+                AgencyID: AgencyID ? Number(AgencyID) : null
             },
             amenities: Amenities,
             media: Media
@@ -113,161 +172,172 @@ class ListingService {
             limit = 10
         } = query;
 
+        const safeLimit = Math.min(Number(limit) || 10, 50);
+        const safePage = Math.max(Number(page) || 1, 1);
+
         const filters = {
             minPrice: minPrice ? Number(minPrice) : null,
             maxPrice: maxPrice ? Number(maxPrice) : null,
             bedrooms: bedrooms ? Number(bedrooms) : null,
             bathrooms: bathrooms ? Number(bathrooms) : null,
             parkings: parkings ? Number(parkings) : null,
-            amenities: amenities ? amenities.split(',').map(Number) : [],
-            offset: (page - 1) * limit,
-            limit: Number(limit)
+            amenities: this.parseIdArray(amenities),
+            offset: (safePage - 1) * safeLimit,
+            limit: safeLimit
         };
 
         return await ListingRepository.getListings(filters);
     }
 
     static async getListing(listingId) {
-
-        // Validate the listing ID
         if (!listingId || isNaN(listingId)) {
-            throw new Error("The listing ID provided is invalid.");
+            throw new Error('The listing ID provided is invalid.');
         }
 
-        // Get the base details of the listing
         const listing = await ListingRepository.getListingBase(listingId);
 
         if (!listing) {
             return null;
         }
 
-        // Get the media and amenities associated with the listing
-        const [
-            media,
-            amenities
-        ] = await Promise.all([
+        const [media, amenities] = await Promise.all([
             ListingRepository.getListingMedia(listingId),
             ListingRepository.getListingAmenities(listingId)
         ]);
 
-        // 3. Assemble final object
-        listing.Media = media;
-        listing.Amenities = amenities;
-
-        return listing;
+        return {
+            ...listing,
+            Media: media,
+            Amenities: amenities
+        };
     }
 
     static async updateListing(listingId, user, payload) {
-
         if (!listingId || isNaN(listingId)) {
-            throw new Error("The listing ID provided is invalid.");
+            throw new Error('The listing ID provided is invalid.');
         }
 
-        //get the listing to be updated
         const listing = await ListingRepository.getListingToUpdate(listingId);
 
         if (!listing) {
-            throw new Error("The listing was not found.");
+            throw new Error('The listing was not found.');
         }
 
-        //ownership validation
         if (listing.UserID !== user.userId) {
-            throw new Error("Unauthorized seller.");
+            throw new Error('Unauthorized seller.');
         }
 
-        //prevent approved listings from being edited
         if (listing.Status === 'Approved') {
-            throw new Error(
-                "Approved listings cannot be edited directly."
-            );
+            throw new Error('Approved listings cannot be edited directly.');
         }
 
-        //validate media
-        if (payload.Media) {
+        const updatePayload = {
+            ...payload
+        };
 
-            const primaryCount = payload.Media.filter(
-                m => m.isPrimary
+        if (payload.Amenities !== undefined) {
+            updatePayload.Amenities = this.parseIdArray(payload.Amenities);
+
+            if (updatePayload.Amenities.length) {
+                const validAmenityCount =
+                    await ListingRepository.countAmenitiesByIds(
+                        updatePayload.Amenities
+                    );
+
+                if (validAmenityCount !== updatePayload.Amenities.length) {
+                    throw new Error('Invalid amenities provided.');
+                }
+            }
+        }
+
+        if (payload.Media !== undefined) {
+            updatePayload.Media = this.parseMediaArray(payload.Media);
+
+            const primaryCount = updatePayload.Media.filter(
+                (m) => m.isPrimary
             ).length;
 
             if (primaryCount > 1) {
-                throw new Error(
-                    "Only one primary image is permitted."
-                );
+                throw new Error('Only one primary image is permitted.');
             }
 
-            if (
-                payload.Media.length &&
-                primaryCount === 0
-            ) {
-                payload.Media[0].isPrimary = true;
+            if (updatePayload.Media.length && primaryCount === 0) {
+                updatePayload.Media[0].isPrimary = true;
             }
         }
 
-        //get existing media before updating
-        const oldMedia = await ListingRepository.getListingMedia(listingId);
-
-        //update the listing
-        await ListingRepository.updateFullListing(
-            listingId,
-            payload
-        );
-
-        //delete old media files after successfully updating
-        if (payload.Media) {
-
-            const oldFilePaths = oldMedia.map(
-                media => media.Url
+        if (updatePayload.TierID !== undefined) {
+            const tier = await ListingRepository.getTierById(
+                Number(updatePayload.TierID)
             );
 
-            await cleanupFilePaths(oldFilePaths);
+            if (!tier) {
+                throw new Error('Invalid listing tier selected.');
+            }
+
+            updatePayload.TierID = Number(updatePayload.TierID);
+        }
+
+        if (updatePayload.AgencyID) {
+            const agencyLink = await ListingRepository.getSellerAgencyLink(
+                listing.SellerID,
+                Number(updatePayload.AgencyID)
+            );
+
+            if (!agencyLink) {
+                throw new Error('Seller not linked to this agency.');
+            }
+
+            updatePayload.AgencyID = Number(updatePayload.AgencyID);
+        }
+
+        if (updatePayload.Price !== undefined) {
+            updatePayload.Price = Number(updatePayload.Price);
+        }
+
+        if (updatePayload.NumBedrooms !== undefined) {
+            updatePayload.NumBedrooms = Number(updatePayload.NumBedrooms);
+        }
+
+        if (updatePayload.NumBathrooms !== undefined) {
+            updatePayload.NumBathrooms = Number(updatePayload.NumBathrooms);
+        }
+
+        if (updatePayload.NumParkings !== undefined) {
+            updatePayload.NumParkings = Number(updatePayload.NumParkings);
+        }
+
+        const oldMedia =
+            updatePayload.Media !== undefined
+                ? await ListingRepository.getListingMedia(listingId)
+                : [];
+
+        await ListingRepository.updateFullListing(listingId, updatePayload);
+
+        if (updatePayload.Media !== undefined && oldMedia.length) {
+            await cleanupFilePaths(oldMedia.map((media) => media.Url));
         }
     }
 
     static async deleteListing(listingId, user) {
-
         if (!listingId || isNaN(listingId)) {
-            throw new Error("The provided listing ID is invalid.");
+            throw new Error('The provided listing ID is invalid.');
         }
 
-        //get listing ownership info
-        const listing =
-            await ListingRepository.getListingToUpdate(
-                listingId
-            );
+        const listing = await ListingRepository.getListingToUpdate(listingId);
 
         if (!listing) {
-            throw new Error("The listing could not be found.");
+            throw new Error('The listing could not be found.');
         }
 
-        //check that the user deleting the listing is the owner or admin
-        const isOwner =
-            listing.UserID === user.userId;
-
-        const isAdmin =
-            user.userType === 'Admin';
+        const isOwner = listing.UserID === user.userId;
+        const isAdmin = user.userType === 'Admin';
 
         if (!isOwner && !isAdmin) {
-            throw new Error("Unauthorized user.");
+            throw new Error('Unauthorized user.');
         }
 
-        //get the media before executing delete
-        const media =
-        await ListingRepository.getListingMedia(
-            listingId
-        );
-
-        //execute delete
-        await ListingRepository.deleteListing(
-            listingId
-        );
-
-        //clean up physical files after database commit
-        const { cleanupFilePaths } =
-            await import('../utils/fileCleanup.js');
-
-        await cleanupFilePaths(
-            media.map(m => m.Url)
-        );
+        await ListingRepository.deleteListing(listingId);
     }
 }
 
