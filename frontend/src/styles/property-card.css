@@ -1,0 +1,159 @@
+/*styling for the card*/
+.property-card {
+  background-color: var(--color-white);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+/*move card slightly upward and and increase shadow when hovering above*/
+.property-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-lg);
+}
+
+/*controls the image area of the card
+ensure position is relative as there will be other elements displayed on top of image*/
+.property-card-image-wrapper {
+  position: relative;
+  height: 230px;
+  background-color: var(--color-background);
+  overflow: hidden;
+}
+
+/*ensures the image fills the image area without distortion*/
+.property-card-image-wrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.45s ease;
+}
+
+/*zooms in on image slightly when the user hovers on the card*/
+.property-card:hover .property-card-image-wrapper img {
+  transform: scale(1.06);
+}
+
+/*small badges displayed on top of the image*/
+.property-badge, .property-tier {
+  position: absolute;
+  top: 1rem;
+  border-radius: 999px;
+  padding: 0.45rem 0.8rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+/*"Featured" badge appears on the left*/
+.property-badge {
+  left: 1rem;
+  background-color: var(--color-secondary);
+  color: var(--color-white);
+}
+
+/*badge showing the lsiting tier appears on the right*/
+.property-tier {
+  right: 1rem;
+  background-color: rgba(255, 255, 255, 0.92);
+  color: var(--color-primary);
+}
+
+/*adds spacing inside the card below the image*/
+.property-card-body {
+  padding: 1.4rem;
+}
+
+/*makes the price more prominent*/
+.property-price {
+  color: var(--color-primary);
+  font-size: 1.55rem;
+  font-weight: 800;
+  margin: 0 0 0.6rem;
+}
+
+/*keeps listing title on one line and adds ellipses if too long*/
+.property-title {
+  color: var(--color-dark);
+  font-size: 1.1rem;
+  margin: 0 0 0.75rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/*stylinf for location text*/
+.property-location {
+  display: flex;
+  gap: 0.5rem;
+  color: var(--color-gray);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin-bottom: 1rem;
+}
+
+.property-location svg {
+  color: var(--color-secondary);
+  flex-shrink: 0;
+  margin-top: 0.2rem;
+}
+
+/*limits descriptions to 2 lines, allowing for consistent card height*/
+.property-description {
+  color: var(--color-gray);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  margin: 0 0 1.2rem;
+
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/*displays the number of bedrooms, bathrooms, and parkings in a single line,
+with wrap allowing them to move to the next line on smaller screens*/
+.property-features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  color: var(--color-dark);
+  font-size: 0.9rem;
+  margin-bottom: 1.2rem;
+}
+
+.property-features span,
+.property-card-footer span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.property-features svg,
+.property-card-footer svg {
+  color: var(--color-secondary);
+  font-size: 1.15rem;
+}
+
+/*styling for the bottom section of the card*/
+.property-card-footer {
+  border-top: 1px solid var(--color-light-border);
+  padding-top: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.property-card-footer span {
+  color: var(--color-gray);
+  font-size: 0.9rem;
+}
+
+.property-details-link {
+  color: var(--color-primary);
+  font-weight: 800;
+}
+
+.property-details-link:hover {
+  color: var(--color-secondary);
+}

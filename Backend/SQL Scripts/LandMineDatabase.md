@@ -875,3 +875,65 @@ VALUES
 (3, (SELECT ListingID FROM PropertyListing WHERE Title = 'Cape Town Coastal Apartment'));
 
 COMMIT;
+
+<!-- Add a property type column to the PropertyListing table -->
+ALTER TABLE PropertyListing
+ADD COLUMN PropertyType ENUM(
+    'House',
+    'Apartment',
+    'Townhouse',
+    'Vacant Land',
+    'Commercial'
+) NOT NULL DEFAULT 'House'
+AFTER Address;
+
+<!-- Disable safe update temporarily-->
+SET SQL_SAFE_UPDATES = 0;
+
+<!-- Update the property type for each row-->
+UPDATE PropertyListing
+SET PropertyType = 'Apartment'
+WHERE ListingID IN (
+    SELECT ListingID
+    FROM (
+        SELECT ListingID
+        FROM PropertyListing
+        WHERE Title IN (
+            'Sandton Luxury Apartment',
+            'Cape Town Coastal Apartment',
+            'Centurion Starter Apartment'
+        )
+    ) AS apartment_ids
+);
+
+UPDATE PropertyListing
+SET PropertyType = 'House'
+WHERE ListingID IN (
+    SELECT ListingID
+    FROM (
+        SELECT ListingID
+        FROM PropertyListing
+        WHERE Title IN (
+            'Waterfall Family Home',
+            'Randburg Family House'
+        )
+    ) AS house_ids
+);
+
+UPDATE PropertyListing
+SET PropertyType = 'Townhouse'
+WHERE ListingID IN (
+    SELECT ListingID
+    FROM (
+        SELECT ListingID
+        FROM PropertyListing
+        WHERE Title = 'Pretoria Townhouse'
+    ) AS townhouse_ids
+);
+
+<!-- Re-enable safe updates -->
+SET SQL_SAFE_UPDATES = 1;
+
+<!-- Create an index on the property type since it will be used to filter listings -->
+CREATE INDEX idx_listing_property_type
+ON PropertyListing(PropertyType);

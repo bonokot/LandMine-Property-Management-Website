@@ -1,0 +1,86 @@
+/*creates a white section with vertical spacing*/
+.property-types-section {
+  background-color: var(--color-white);
+  padding: 5rem 0;
+}
+
+/*centers the heading and description*/
+.property-types-header {
+  text-align: center;
+  max-width: 720px;
+  margin: 0 auto 3rem;
+}
+
+.property-types-header .section-description {
+  margin-top: 1rem;
+}
+
+/*creates a grid for property type cards*/
+.property-types-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1.4rem;
+}
+
+/*styles each property type card*/
+.property-type-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-light-border);
+  border-radius: var(--radius-xl);
+  padding: 1.7rem 1.2rem;
+  text-align: center;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+/*handles hover effects for property type cards*/
+.property-type-card:hover {
+  transform: translateY(-8px);
+  box-shadow: var(--shadow-md);
+}
+
+/*creates the circular icon background*/
+.property-type-icon {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 1.2rem;
+  border-radius: 50%;
+  background-color: var(--color-background);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-primary);
+  font-size: 1.9rem;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/*icon circle changes colour when user hovers above it*/
+.property-type-card:hover .property-type-icon {
+  background-color: var(--color-primary);
+  color: var(--color-white);
+}
+
+.property-type-card h3 {
+  color: var(--color-primary);
+  margin: 0 0 0.6rem;
+}
+
+.property-type-card p {
+  color: var(--color-gray);
+  line-height: 1.5;
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+/*changes the number of cards for medium-sized screens*/
+@media (max-width: 1050px) {
+  .property-types-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/*changes the number of cards on mobile screens*/
+@media (max-width: 680px) {
+  .property-types-grid {
+    grid-template-columns: 1fr;
+  }
+}

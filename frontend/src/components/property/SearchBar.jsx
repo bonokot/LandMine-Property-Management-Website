@@ -1,4 +1,5 @@
 import { useState } from "react";
+import "../../styles/searchbar.css";
 
 const priceOptions = [
   { label: "R 250 000", value: 250000 },
@@ -24,138 +25,59 @@ export default function SearchBar() {
   const handleChange = (event) => {
     const { name, value } = event.target;
 
-    setFilters((previousFilters) => ({
-      ...previousFilters,
+    setFilters((currentFilters) => ({
+      ...currentFilters,
       [name]: value,
     }));
   };
 
   const handleSearch = (event) => {
     event.preventDefault();
-
     console.log("Search filters:", filters);
-
-    // Later, we will navigate to the listings page with these filters.
-    // Example:
-    // /listings?city=Johannesburg&minPrice=500000&maxPrice=2000000
   };
 
   return (
-    <form
-      onSubmit={handleSearch}
-      className="
-        bg-white
-        rounded-2xl
-        shadow-xl
-        p-6
-        max-w-6xl
-        mx-auto
-      "
-    >
-      <div className="grid md:grid-cols-5 gap-4">
-        <input
-          type="text"
-          name="location"
-          value={filters.location}
-          onChange={handleChange}
-          placeholder="Location"
-          className="
-            border
-            border-gray-300
-            rounded-lg
-            px-4
-            py-3
-            focus:outline-none
-            focus:ring-2
-            focus:ring-[#8B7057]
-          "
-        />
+    <form className="search-bar" onSubmit={handleSearch}>
+      <input
+        type="text"
+        name="location"
+        value={filters.location}
+        onChange={handleChange}
+        placeholder="Location"
+      />
 
-        <select
-          name="propertyType"
-          value={filters.propertyType}
-          onChange={handleChange}
-          className="
-            border
-            border-gray-300
-            rounded-lg
-            px-4
-            py-3
-            focus:outline-none
-            focus:ring-2
-            focus:ring-[#8B7057]
-          "
-        >
-          <option value="">Property Type</option>
-          <option value="House">House</option>
-          <option value="Apartment">Apartment</option>
-          <option value="Townhouse">Townhouse</option>
-          <option value="Land">Land</option>
-          <option value="Commercial">Commercial</option>
-        </select>
+      <select
+        name="propertyType"
+        value={filters.propertyType}
+        onChange={handleChange}
+      >
+        <option value="">Property Type</option>
+        <option value="House">House</option>
+        <option value="Apartment">Apartment</option>
+        <option value="Townhouse">Townhouse</option>
+        <option value="Land">Land</option>
+        <option value="Commercial">Commercial</option>
+      </select>
 
-        <select
-          name="minPrice"
-          value={filters.minPrice}
-          onChange={handleChange}
-          className="
-            border
-            border-gray-300
-            rounded-lg
-            px-4
-            py-3
-            focus:outline-none
-            focus:ring-2
-            focus:ring-[#8B7057]
-          "
-        >
-          <option value="">Min Price</option>
-          {priceOptions.map((price) => (
-            <option key={price.value} value={price.value}>
-              {price.label}
-            </option>
-          ))}
-        </select>
+      <select name="minPrice" value={filters.minPrice} onChange={handleChange}>
+        <option value="">Min Price</option>
+        {priceOptions.map((price) => (
+          <option key={price.value} value={price.value}>
+            {price.label}
+          </option>
+        ))}
+      </select>
 
-        <select
-          name="maxPrice"
-          value={filters.maxPrice}
-          onChange={handleChange}
-          className="
-            border
-            border-gray-300
-            rounded-lg
-            px-4
-            py-3
-            focus:outline-none
-            focus:ring-2
-            focus:ring-[#8B7057]
-          "
-        >
-          <option value="">Max Price</option>
-          {priceOptions.map((price) => (
-            <option key={price.value} value={price.value}>
-              {price.label}
-            </option>
-          ))}
-        </select>
+      <select name="maxPrice" value={filters.maxPrice} onChange={handleChange}>
+        <option value="">Max Price</option>
+        {priceOptions.map((price) => (
+          <option key={price.value} value={price.value}>
+            {price.label}
+          </option>
+        ))}
+      </select>
 
-        <button
-          type="submit"
-          className="
-            bg-[#5B4E41]
-            text-white
-            rounded-lg
-            px-4
-            py-3
-            font-semibold
-            hover:bg-[#4a3f34]
-            transition
-          "
-        >
-          Search
-        </button>
-      </div>
+      <button type="submit">Search</button>
     </form>
   );
 }

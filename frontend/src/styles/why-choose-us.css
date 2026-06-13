@@ -1,0 +1,85 @@
+/*creates a beige section with spacing*/
+.why-section {
+  background-color: var(--color-background);
+  padding: 5rem 0;
+}
+
+/*creates a 2-column layout*/
+.why-container {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  align-items: center;
+  gap: 4rem;
+}
+
+/*makes the section heading responsive*/
+.why-content .section-title {
+  font-size: clamp(2rem, 4vw, 3.4rem);
+}
+
+.why-content .section-description {
+  margin-top: 1.5rem;
+  font-size: 1.05rem;
+}
+
+/*creates a 2-column grid for benefit cards*/
+.why-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.4rem;
+}
+
+/*styling for benefit cards*/
+.why-card {
+  background-color: var(--color-white);
+  border-radius: var(--radius-xl);
+  padding: 1.6rem;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+/*hover effect for cards*/
+.why-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-md);
+}
+
+/*styles the icon container inside each card*/
+.why-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-background);
+  color: var(--color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  margin-bottom: 1.2rem;
+}
+
+.why-card h3 {
+  color: var(--color-primary);
+  margin: 0 0 0.6rem;
+}
+
+.why-card p {
+  color: var(--color-gray);
+  line-height: 1.6;
+  font-size: 0.92rem;
+  margin: 0;
+}
+
+/*change number of benefit cards to 1 per row on medium screens and tablets*/
+@media (max-width: 950px) {
+  .why-container {
+    grid-template-columns: 1fr;
+  }
+}
+
+/*stack cards vertically on mobile*/
+@media (max-width: 620px) {
+  .why-grid {
+    grid-template-columns: 1fr;
+  }
+}

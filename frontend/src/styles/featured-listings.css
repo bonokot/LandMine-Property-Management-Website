@@ -1,0 +1,104 @@
+/*creates spacing above and below featured section
+gives it a beige background*/
+.featured-section {
+  background-color: var(--color-background);
+  padding: 5rem 0;
+}
+
+/*places section title on the left and "View All Properties" link on the right*/
+.featured-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 2rem;
+  margin-bottom: 3rem;
+}
+
+/*creates a 3-column grid for property cards*/
+.featured-header .section-description {
+  max-width: 650px;
+  margin-top: 1rem;
+}
+
+.featured-view-all {
+  color: var(--color-primary);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.featured-view-all:hover {
+  color: var(--color-secondary);
+}
+
+.featured-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.8rem;
+}
+
+/*show animated grey cards when the API is fetching from the database*/
+.featured-skeleton {
+  height: 420px;
+  background: linear-gradient(90deg, #f2efeb, #ffffff, #f2efeb);
+  background-size: 200% 100%;
+  border-radius: var(--radius-xl);
+  animation: skeleton-loading 1.2s infinite;
+}
+
+/*styling for messages pertaining to featured listngs*/
+.featured-message {
+  background-color: var(--color-white);
+  border-radius: var(--radius-lg);
+  padding: 2rem;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.featured-message h3 {
+  color: var(--color-primary);
+  margin: 0 0 0.5rem;
+}
+
+.featured-message p {
+  color: var(--color-gray);
+  margin: 0;
+}
+
+.featured-error {
+  color: #b00020;
+}
+
+.featured-error p {
+  color: #b00020;
+  margin-top: 0.5rem;
+}
+
+/*moving shimmer effect for loading skeleton*/
+@keyframes skeleton-loading {
+  from {
+    background-position: 200% 0;
+  }
+
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/*changes the number of columns visible on tablets*/
+@media (max-width: 950px) {
+  .featured-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .featured-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+/*changes the number of columns visible on mobile*/
+@media (max-width: 620px) {
+  .featured-grid {
+    grid-template-columns: 1fr;
+  }
+}

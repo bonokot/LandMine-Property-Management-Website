@@ -1,8 +1,12 @@
+import "../../styles/footer.css";
+
 export default function Footer() {
   return (
-    <footer className="bg-[#5B4E41] text-white py-12">
-      <div className="max-w-7xl mx-auto px-6">
-        <p className="text-center">
+    <footer className="footer">
+      <div className="container footer-container">
+        <h3>LandMine</h3>
+        <p>Helping buyers and sellers connect through trusted property listings.</p>
+        <p className="footer-copy">
           © {new Date().getFullYear()} LandMine. All rights reserved.
         </p>
       </div>
