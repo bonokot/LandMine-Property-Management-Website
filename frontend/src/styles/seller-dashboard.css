@@ -1,0 +1,328 @@
+.seller-dashboard-page {
+  background-color: var(--color-background);
+  padding: 8rem 0 5rem;
+  min-height: 100vh;
+}
+
+.seller-dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  align-items: flex-start;
+  margin-bottom: 2rem;
+}
+
+.seller-dashboard-header h1 {
+  color: var(--color-primary);
+  font-size: clamp(2.2rem, 4vw, 3.4rem);
+  margin: 0 0 0.7rem;
+}
+
+.seller-dashboard-header p {
+  color: var(--color-gray);
+  line-height: 1.7;
+  max-width: 650px;
+  margin: 0;
+}
+
+.dashboard-primary-btn {
+  background-color: var(--color-primary);
+  color: var(--color-white);
+  border-radius: var(--radius-md);
+  padding: 0.95rem 1.2rem;
+  font-weight: 900;
+  white-space: nowrap;
+  box-shadow: var(--shadow-sm);
+}
+
+.dashboard-primary-btn:hover {
+  background-color: #4a3f34;
+}
+
+.dashboard-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.1rem;
+  margin-bottom: 2rem;
+}
+
+.dashboard-stat-card {
+  background-color: var(--color-white);
+  border: 1px solid var(--color-light-border);
+  border-radius: var(--radius-xl);
+  padding: 1.4rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.dashboard-stat-card span {
+  display: block;
+  color: var(--color-gray);
+  font-weight: 700;
+  margin-bottom: 0.7rem;
+}
+
+.dashboard-stat-card strong {
+  color: var(--color-primary);
+  font-size: 2.2rem;
+  line-height: 1;
+}
+
+.seller-listings-section {
+  background-color: var(--color-white);
+  border: 1px solid var(--color-light-border);
+  border-radius: var(--radius-xl);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.seller-listings-header {
+  margin-bottom: 1.5rem;
+}
+
+.seller-listings-header h2 {
+  color: var(--color-primary);
+  margin: 0 0 0.4rem;
+}
+
+.seller-listings-header p {
+  color: var(--color-gray);
+  margin: 0;
+}
+
+.seller-listings-grid {
+  display: grid;
+  gap: 1.2rem;
+}
+
+.seller-listing-card {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 1.2rem;
+  border: 1px solid var(--color-light-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background-color: var(--color-surface);
+}
+
+.seller-listing-image {
+  position: relative;
+  min-height: 210px;
+  background-color: var(--color-muted);
+}
+
+.seller-listing-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.listing-status {
+  position: absolute;
+  top: 0.8rem;
+  left: 0.8rem;
+  border-radius: 999px;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.78rem;
+  font-weight: 900;
+}
+
+.status-approved {
+  background-color: #e9f8ef;
+  color: #1f7a3f;
+}
+
+.status-pending {
+  background-color: #fff4d6;
+  color: #8a5b00;
+}
+
+.status-rejected {
+  background-color: #ffe8e8;
+  color: #b00020;
+}
+
+.seller-listing-body {
+  padding: 1.2rem 1.2rem 1.2rem 0;
+}
+
+.seller-listing-title-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: flex-start;
+  margin-bottom: 0.6rem;
+}
+
+.seller-listing-title-row h3 {
+  color: var(--color-primary);
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.seller-listing-title-row p {
+  color: var(--color-primary);
+  margin: 0;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.seller-listing-address {
+  color: var(--color-gray);
+  margin: 0 0 0.9rem;
+  line-height: 1.5;
+}
+
+.seller-listing-meta,
+.seller-listing-extra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 0.8rem;
+}
+
+.seller-listing-meta span {
+  background-color: var(--color-white);
+  border: 1px solid var(--color-light-border);
+  border-radius: 999px;
+  padding: 0.45rem 0.7rem;
+  color: var(--color-primary);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.seller-listing-extra span {
+  color: var(--color-gray);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.rejection-box {
+  background-color: #ffe8e8;
+  border: 1px solid #f5b5b5;
+  border-radius: var(--radius-md);
+  padding: 0.8rem;
+  margin: 0.9rem 0;
+}
+
+.rejection-box strong {
+  color: #b00020;
+}
+
+.rejection-box p {
+  color: #7c0015;
+  margin: 0.35rem 0 0;
+}
+
+.seller-listing-actions {
+  margin-top: 1rem;
+}
+
+.seller-listing-actions a {
+  display: inline-flex;
+  background-color: var(--color-primary);
+  color: var(--color-white);
+  border-radius: var(--radius-md);
+  padding: 0.75rem 1rem;
+  font-weight: 900;
+}
+
+.seller-listing-actions a:hover {
+  background-color: #4a3f34;
+}
+
+.disabled-action {
+  color: var(--color-gray);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.seller-dashboard-message {
+  text-align: center;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-light-border);
+  border-radius: var(--radius-lg);
+  padding: 2rem;
+}
+
+.seller-dashboard-message h3 {
+  color: var(--color-primary);
+  margin: 0 0 0.5rem;
+}
+
+.seller-dashboard-message p {
+  color: var(--color-gray);
+}
+
+.seller-dashboard-message a {
+  display: inline-flex;
+  background-color: var(--color-primary);
+  color: var(--color-white);
+  border-radius: var(--radius-md);
+  padding: 0.8rem 1rem;
+  font-weight: 900;
+  margin-top: 0.8rem;
+}
+
+.seller-dashboard-message.error h3,
+.seller-dashboard-message.error p {
+  color: #b00020;
+}
+
+.seller-listing-skeleton {
+  height: 230px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(90deg, #f2efeb, #ffffff, #f2efeb);
+  background-size: 200% 100%;
+  animation: seller-skeleton-loading 1.2s infinite;
+}
+
+@keyframes seller-skeleton-loading {
+  from {
+    background-position: 200% 0;
+  }
+
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (max-width: 950px) {
+  .seller-dashboard-header {
+    flex-direction: column;
+  }
+
+  .dashboard-stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .seller-listing-card {
+    grid-template-columns: 1fr;
+  }
+
+  .seller-listing-image {
+    height: 260px;
+  }
+
+  .seller-listing-body {
+    padding: 1.2rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .seller-dashboard-page {
+    padding-top: 7rem;
+  }
+
+  .dashboard-stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-primary-btn {
+    width: 100%;
+    text-align: center;
+  }
+
+  .seller-listing-title-row {
+    flex-direction: column;
+  }
+}

@@ -550,20 +550,74 @@ class ListingRepository {
         }
     }
 
+    static async getListingsBySellerId(sellerId) {
+        const query = `
+            SELECT
+                pl.ListingID,
+                pl.Title,
+                pl.Description,
+                pl.Price,
+                pl.Address,
+                pl.PropertyType,
+                pl.Latitude,
+                pl.Longitude,
+                pl.NumBedrooms,
+                pl.NumBathrooms,
+                pl.NumParkings,
+                pl.Status,
+                pl.CreatedDate,
+                pl.RejectionReason,
+
+                lt.Name AS TierName,
+                lt.Featured AS IsFeatured,
+
+                m.Url AS PrimaryImage,
+
+                COALESCE(amenityData.AmenityCount, 0) AS AmenityCount
+
+            FROM PropertyListing pl
+
+            INNER JOIN ListingTier lt
+                ON pl.TierID = lt.TierID
+
+            LEFT JOIN Media m
+                ON pl.ListingID = m.ListingID
+                AND m.IsPrimary = TRUE
+
+            LEFT JOIN (
+                SELECT
+                    ListingID,
+                    COUNT(*) AS AmenityCount
+                FROM PropertyAmenity
+                GROUP BY ListingID
+            ) amenityData
+                ON pl.ListingID = amenityData.ListingID
+
+            WHERE pl.SellerID = ?
+            AND pl.IsDeleted = FALSE
+
+            ORDER BY pl.CreatedDate DESC
+        `;
+
+        const [rows] = await db.execute(query, [sellerId]);
+
+        return rows;
+    }
+
     static async getAmenities() {
-    const query = `
-        SELECT
-            AmenityID,
-            Name,
-            Description
-        FROM Amenity
-        ORDER BY Name ASC
-    `;
+        const query = `
+            SELECT
+                AmenityID,
+                Name,
+                Description
+            FROM Amenity
+            ORDER BY Name ASC
+        `;
 
-    const [rows] = await db.execute(query);
+        const [rows] = await db.execute(query);
 
-    return rows;
-}
+        return rows;
+    }
 }
 
 export default ListingRepository;

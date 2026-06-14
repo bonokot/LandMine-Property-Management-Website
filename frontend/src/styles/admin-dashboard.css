@@ -1,0 +1,396 @@
+.admin-dashboard-page {
+  background-color: var(--color-background);
+  padding: 8rem 0 5rem;
+  min-height: 100vh;
+}
+
+.admin-dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  align-items: flex-start;
+  margin-bottom: 2rem;
+}
+
+.admin-dashboard-header h1 {
+  color: var(--color-primary);
+  font-size: clamp(2.2rem, 4vw, 3.4rem);
+  margin: 0 0 0.7rem;
+}
+
+.admin-dashboard-header p {
+  color: var(--color-gray);
+  line-height: 1.7;
+  max-width: 650px;
+  margin: 0;
+}
+
+.admin-pending-count {
+  background-color: var(--color-white);
+  border: 1px solid var(--color-light-border);
+  border-radius: var(--radius-xl);
+  padding: 1.2rem 1.5rem;
+  min-width: 140px;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.admin-pending-count span {
+  display: block;
+  color: var(--color-gray);
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.admin-pending-count strong {
+  color: var(--color-primary);
+  font-size: 2.4rem;
+  line-height: 1;
+}
+
+.admin-alert {
+  border-radius: var(--radius-md);
+  padding: 0.95rem 1rem;
+  margin-bottom: 1.2rem;
+  font-weight: 800;
+}
+
+.admin-alert-error {
+  background-color: #ffe8e8;
+  color: #b00020;
+  border: 1px solid #f5b5b5;
+}
+
+.admin-listings-grid {
+  display: grid;
+  gap: 1.3rem;
+}
+
+.admin-listing-card {
+  display: grid;
+  grid-template-columns: 290px 1fr;
+  gap: 1.3rem;
+  background-color: var(--color-white);
+  border: 1px solid var(--color-light-border);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.admin-listing-image {
+  position: relative;
+  min-height: 250px;
+  background-color: var(--color-muted);
+}
+
+.admin-listing-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.admin-listing-image span {
+  position: absolute;
+  top: 0.9rem;
+  left: 0.9rem;
+  background-color: #fff4d6;
+  color: #8a5b00;
+  border-radius: 999px;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 900;
+}
+
+.admin-listing-body {
+  padding: 1.4rem 1.4rem 1.4rem 0;
+}
+
+.admin-listing-title-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.2rem;
+  align-items: flex-start;
+  margin-bottom: 0.9rem;
+}
+
+.admin-listing-title-row h2 {
+  color: var(--color-primary);
+  margin: 0 0 0.35rem;
+  font-size: 1.4rem;
+}
+
+.admin-listing-title-row p {
+  color: var(--color-gray);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.admin-listing-title-row strong {
+  color: var(--color-primary);
+  font-size: 1.25rem;
+  white-space: nowrap;
+}
+
+.admin-listing-description {
+  color: var(--color-gray);
+  line-height: 1.7;
+  margin: 0 0 1rem;
+}
+
+.admin-listing-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.admin-listing-meta span {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-light-border);
+  color: var(--color-primary);
+  border-radius: 999px;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.admin-seller-box {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-light-border);
+  border-radius: var(--radius-lg);
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.admin-seller-box h3 {
+  color: var(--color-primary);
+  margin: 0 0 0.4rem;
+}
+
+.admin-seller-box p {
+  color: var(--color-dark);
+  font-weight: 800;
+  margin: 0 0 0.3rem;
+}
+
+.admin-seller-box span {
+  display: block;
+  color: var(--color-gray);
+  font-size: 0.9rem;
+  margin-top: 0.2rem;
+}
+
+.admin-listing-actions {
+  display: flex;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+
+.approve-btn,
+.reject-btn,
+.cancel-btn,
+.confirm-reject-btn {
+  border: none;
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1.1rem;
+  font-weight: 900;
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.approve-btn {
+  background-color: #1f7a3f;
+  color: white;
+}
+
+.reject-btn,
+.confirm-reject-btn {
+  background-color: #b00020;
+  color: white;
+}
+
+.cancel-btn {
+  background-color: var(--color-surface);
+  color: var(--color-primary);
+  border: 1px solid var(--color-light-border);
+}
+
+.approve-btn:hover,
+.reject-btn:hover,
+.confirm-reject-btn:hover,
+.cancel-btn:hover {
+  transform: translateY(-1px);
+}
+
+.approve-btn:disabled,
+.reject-btn:disabled,
+.confirm-reject-btn:disabled,
+.cancel-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.admin-message {
+  background-color: var(--color-white);
+  border: 1px solid var(--color-light-border);
+  border-radius: var(--radius-xl);
+  padding: 2.5rem;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.admin-message h2 {
+  color: var(--color-primary);
+  margin: 0 0 0.6rem;
+}
+
+.admin-message p {
+  color: var(--color-gray);
+  margin: 0;
+}
+
+.admin-message-error h2,
+.admin-message-error p {
+  color: #b00020;
+}
+
+.admin-listing-skeleton {
+  height: 280px;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(90deg, #f2efeb, #ffffff, #f2efeb);
+  background-size: 200% 100%;
+  animation: admin-skeleton-loading 1.2s infinite;
+}
+
+@keyframes admin-skeleton-loading {
+  from {
+    background-position: 200% 0;
+  }
+
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.reject-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background-color: rgba(43, 43, 43, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.reject-modal {
+  width: min(520px, 100%);
+  background-color: var(--color-white);
+  border-radius: var(--radius-xl);
+  padding: 1.6rem;
+  box-shadow: var(--shadow-lg);
+}
+
+.reject-modal h2 {
+  color: var(--color-primary);
+  margin: 0 0 0.5rem;
+}
+
+.reject-modal p {
+  color: var(--color-gray);
+  line-height: 1.6;
+}
+
+.reject-modal textarea {
+  width: 100%;
+  border: 1px solid var(--color-light-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  padding: 0.95rem;
+  resize: vertical;
+  outline: none;
+  font-family: inherit;
+}
+
+.reject-modal textarea:focus {
+  border-color: var(--color-secondary);
+  background-color: var(--color-white);
+  box-shadow: 0 0 0 3px rgba(139, 112, 87, 0.16);
+}
+
+.reject-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.8rem;
+  margin-top: 1rem;
+}
+
+@media (max-width: 950px) {
+  .admin-dashboard-header {
+    flex-direction: column;
+  }
+
+  .admin-pending-count {
+    width: 100%;
+  }
+
+  .admin-listing-card {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-listing-image {
+    height: 280px;
+  }
+
+  .admin-listing-body {
+    padding: 1.3rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .admin-dashboard-page {
+    padding-top: 7rem;
+  }
+
+  .admin-listing-title-row {
+    flex-direction: column;
+  }
+
+  .admin-listing-title-row strong {
+    white-space: normal;
+  }
+
+  .admin-listing-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .approve-btn,
+  .reject-btn {
+    width: 100%;
+  }
+
+  .reject-modal-actions {
+    flex-direction: column;
+  }
+
+  .cancel-btn,
+  .confirm-reject-btn {
+    width: 100%;
+  }
+}
+
+.review-btn {
+  display: inline-flex;
+  justify-content: center;
+  background-color: var(--color-primary);
+  color: var(--color-white);
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1.1rem;
+  font-weight: 900;
+}
+
+.review-btn:hover {
+  background-color: #4a3f34;
+}

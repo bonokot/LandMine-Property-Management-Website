@@ -215,6 +215,16 @@ class ListingService {
         return await ListingRepository.getListings(filters);
     }
 
+    static async getSellerListings(user) {
+        const seller = await ListingRepository.getSellerByUserId(user.userId);
+
+        if (!seller) {
+            throw new Error("Only sellers can view seller dashboard listings.");
+        }
+
+        return await ListingRepository.getListingsBySellerId(seller.SellerID);
+    }
+
     static async getListing(listingId) {
         if (!listingId || isNaN(listingId)) {
             throw new Error('The listing ID provided is invalid.');

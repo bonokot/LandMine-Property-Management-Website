@@ -7,6 +7,7 @@ const router = express.Router();
 
 router.post('/create', authMiddleware, uploadListingMedia, ListingController.createListing);
 router.get('/amenities', ListingController.getAmenities);
+router.get('/seller/my-listings', authMiddleware, ListingController.getSellerListings);
 router.get('/listings', ListingController.getListings);
 router.get('/listings/:id', ListingController.getListing);
 router.put('/updateListing/:id', authMiddleware, ListingController.updateListing);

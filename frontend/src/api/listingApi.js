@@ -88,3 +88,15 @@ export const createListing = async (formData) => {
 
   return response.data;
 };
+
+export const getMySellerListings = async () => {
+  const token = localStorage.getItem("landmine_token");
+
+  const response = await api.get("/listings/seller/my-listings", {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  return response.data;
+};

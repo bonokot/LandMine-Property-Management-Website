@@ -31,18 +31,30 @@ export default class ListingController {
 }
 
     static async getListings(req, res) {
-    try {
-        const listings = await ListingService.getListings(req.query);
+        try {
+            const listings = await ListingService.getListings(req.query);
 
-        res.json(listings);
-    } catch (err) {
-        console.error("Get listings error:", err);
+            res.json(listings);
+        } catch (err) {
+            console.error("Get listings error:", err);
 
-        res.status(500).json({
-            error: err.message
-        });
+            res.status(500).json({
+                error: err.message
+            });
+        }
     }
-}
+
+    static async getSellerListings(req, res) {
+        try {
+            const listings = await ListingService.getSellerListings(req.user);
+
+            res.json(listings);
+        } catch (err) {
+            res.status(403).json({
+                error: err.message
+            });
+        }
+    }
 
     static async getListing(req, res) {
         try {

@@ -1,13 +1,16 @@
 import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
-import { FiMenu, FiX } from "react-icons/fi";
+import { FiMenu, FiX, FiUser, FiChevronDown } from "react-icons/fi";
 import { useAuth } from "../../context/AuthContext";
 import "../../styles/navbar.css";
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
 
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
+
   const { authUser, isLoggedIn, isLoggingOut, logout } = useAuth();
+  const userType = authUser?.UserType || authUser?.userType;
 
   const displayName =
   authUser?.FirstName ||
@@ -49,33 +52,75 @@ export default function Navbar() {
 
         <div className="navbar-actions">
           {isLoggedIn ? (
-            <>
-              {authUser?.UserType === "Seller" && (
-                <Link to="/seller/listings/create" className="navbar-login">
-                  Upload Listing
-                </Link>
-              )}
-              
-              <span className="navbar-user">
-                {displayName}
-              </span>
-
+            <div className="profile-menu-wrapper">
               <button
                 type="button"
-                className="navbar-logout"
-                onClick={logout}
-                disabled={isLoggingOut}
+                className="profile-menu-button"
+                onClick={() => setIsProfileOpen((current) => !current)}
               >
-                {isLoggingOut ? (
-                  <span className="logout-loading">
-                    <span className="logout-spinner"></span>
-                    Logging out
-                  </span>
-                ) : (
-                  "Logout"
-                )}
+                <span className="profile-avatar">
+                  <FiUser />
+                </span>
+
+                <span className="profile-name">{displayName}</span>
+
+                <FiChevronDown
+                  className={isProfileOpen ? "profile-chevron open" : "profile-chevron"}
+                />
               </button>
-            </>
+
+              {isProfileOpen && (
+                <div className="profile-dropdown">
+                  {userType === "Seller" && (
+                    <>
+                      <Link
+                        to="/seller/dashboard"
+                        onClick={() => setIsProfileOpen(false)}
+                      >
+                        Dashboard
+                      </Link>
+
+                      <Link
+                        to="/seller/listings/create"
+                        onClick={() => setIsProfileOpen(false)}
+                      >
+                        List Property
+                      </Link>
+                    </>
+                  )}
+
+                  {userType === "Admin" && (
+                    <Link
+                      to="/admin/dashboard"
+                      onClick={() => setIsProfileOpen(false)}
+                    >
+                      Dashboard
+                    </Link>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      logout();
+
+                      setTimeout(() => {
+                        setIsProfileOpen(false);
+                      }, 900);
+                    }}
+                    disabled={isLoggingOut}
+                  >
+                    {isLoggingOut ? (
+                      <span className="logout-loading">
+                        <span className="logout-spinner"></span>
+                        Logging out
+                      </span>
+                    ) : (
+                      "Logout"
+                    )}
+                  </button>
+                </div>
+              )}
+            </div>
           ) : (
             <>
               <Link to="/login" className="navbar-login">
@@ -119,18 +164,58 @@ export default function Navbar() {
 
           <div className="mobile-actions">
             {isLoggedIn ? (
-              <>
-                <span className="mobile-user">
-                  {displayName}
-                </span>
+              <div className="mobile-profile-box">
+                <div className="mobile-profile-header">
+                  <span className="profile-avatar">
+                    <FiUser />
+                  </span>
+
+                  <div>
+                    <strong>{displayName}</strong>
+                    <span>{userType}</span>
+                  </div>
+                </div>
+
+                {userType === "Seller" && (
+                  <>
+                    <Link
+                      to="/seller/dashboard"
+                      className="mobile-profile-link"
+                      onClick={closeMenu}
+                    >
+                      Dashboard
+                    </Link>
+
+                    <Link
+                      to="/seller/listings/create"
+                      className="mobile-profile-link"
+                      onClick={closeMenu}
+                    >
+                      List Property
+                    </Link>
+                  </>
+                )}
+
+                {userType === "Admin" && (
+                  <Link
+                    to="/admin/dashboard"
+                    className="mobile-profile-link"
+                    onClick={closeMenu}
+                  >
+                    Dashboard
+                  </Link>
+                )}
 
                 <button
                   type="button"
-                  className="mobile-logout"
+                  className="mobile-profile-logout"
                   disabled={isLoggingOut}
                   onClick={() => {
                     logout();
-                    closeMenu();
+
+                    setTimeout(() => {
+                      closeMenu();
+                    }, 900);
                   }}
                 >
                   {isLoggingOut ? (
@@ -142,7 +227,7 @@ export default function Navbar() {
                     "Logout"
                   )}
                 </button>
-              </>
+              </div>
             ) : (
               <>
                 <Link to="/login" className="mobile-login" onClick={closeMenu}>
