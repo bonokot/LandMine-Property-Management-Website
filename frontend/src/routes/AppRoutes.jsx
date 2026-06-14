@@ -4,6 +4,8 @@ import Listings from "../pages/Listings";
 import PropertyDetails from "../pages/PropertyDetails";
 import Register from "../pages/Register";
 import Login from "../pages/Login";
+import ProtectedRoute from "./ProtectedRoutes";
+import CreateListing from "../pages/CreateListing";
 
 function PlaceholderPage({ title }) {
   return (
@@ -27,6 +29,22 @@ export default function AppRoutes() {
       <Route path="/contact" element={<PlaceholderPage title="Contact Us"/>}/>
       <Route path="/login" element={<Login/>}/>
       <Route path="/register" element={<Register/>}/>
+      <Route
+        path="/seller/dashboard"
+        element={
+          <ProtectedRoute allowedRoles={["Seller"]}>
+            <PlaceholderPage title="Seller Dashboard" />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/seller/listings/create"
+        element={
+          <ProtectedRoute allowedRoles={["Seller"]}>
+            <CreateListing />
+          </ProtectedRoute>
+        }
+      />
     </Routes>
   );
 }

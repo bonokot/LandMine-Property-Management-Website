@@ -8,21 +8,21 @@ class ListingService {
         }
 
         if (Array.isArray(value)) {
-            return value.map(Number).filter(Boolean);
+            return value.map(Number).filter((id) => Number.isInteger(id));
         }
 
-        if (typeof value === 'string') {
+        if (typeof value === "string") {
             try {
                 const parsed = JSON.parse(value);
 
                 if (Array.isArray(parsed)) {
-                    return parsed.map(Number).filter(Boolean);
+                    return parsed.map(Number).filter((id) => Number.isInteger(id));
                 }
             } catch {
                 return value
-                    .split(',')
+                    .split(",")
                     .map(Number)
-                    .filter(Boolean);
+                    .filter((id) => Number.isInteger(id));
             }
         }
 
@@ -54,7 +54,7 @@ class ListingService {
         const seller = await ListingRepository.getSellerByUserId(user.userId);
 
         if (!seller) {
-            throw new Error('Only sellers are permitted to upload listings.');
+            throw new Error("Only sellers are permitted to upload listings.");
         }
 
         const SellerID = seller.SellerID;
@@ -65,47 +65,68 @@ class ListingService {
             Description,
             Price,
             Address,
+            PropertyType,
+            Latitude,
+            Longitude,
             NumBedrooms,
             NumBathrooms,
             NumParkings,
             AgencyID
         } = payload;
 
-        const Amenities = this.parseIdArray(payload.Amenities);
-        const Media = this.parseMediaArray(payload.Media);
+        const Amenities = this.parseIdArray(payload.Amenities || payload.amenities);
+        const Media = this.parseMediaArray(payload.Media || payload.media);
 
         if (!TierID) {
-            throw new Error('Listing tier is required.');
+            throw new Error("Listing tier is required.");
         }
 
-        if (!Title) {
-            throw new Error('Listing title is required.');
+        if (!Title || !Title.trim()) {
+            throw new Error("Listing title is required.");
         }
 
-        if (!Description) {
-            throw new Error('Listing description is required.');
+        if (!Description || !Description.trim()) {
+            throw new Error("Listing description is required.");
         }
 
-        if (!Price) {
-            throw new Error('Listing price is required.');
+        if (!Price || Number(Price) <= 0) {
+            throw new Error("A valid listing price is required.");
         }
 
-        if (!Address) {
-            throw new Error('Listing address is required.');
+        if (!Address || !Address.trim()) {
+            throw new Error("Listing address is required.");
         }
 
-        if (!NumBedrooms) {
-            throw new Error('Number of bedrooms is required.');
+        if (!PropertyType) {
+            throw new Error("Property type is required.");
         }
 
-        if (!NumBathrooms) {
-            throw new Error('Number of bathrooms is required.');
+        const allowedPropertyTypes = [
+            "House",
+            "Apartment",
+            "Townhouse",
+            "Vacant Land",
+            "Commercial"
+        ];
+
+        if (!allowedPropertyTypes.includes(PropertyType)) {
+            throw new Error("Invalid property type selected.");
+        }
+
+        const isVacantLand = PropertyType === "Vacant Land";
+
+        if (!isVacantLand && (NumBedrooms === undefined || NumBedrooms === "")) {
+            throw new Error("Number of bedrooms is required.");
+        }
+
+        if (!isVacantLand && (NumBathrooms === undefined || NumBathrooms === "")) {
+            throw new Error("Number of bathrooms is required.");
         }
 
         const tier = await ListingRepository.getTierById(Number(TierID));
 
         if (!tier) {
-            throw new Error('Invalid listing tier selected.');
+            throw new Error("Invalid listing tier selected.");
         }
 
         if (AgencyID) {
@@ -115,18 +136,18 @@ class ListingService {
             );
 
             if (!agencyLink) {
-                throw new Error('Seller not linked to this agency.');
+                throw new Error("Seller not linked to this agency.");
             }
         }
 
         if (!Media.length) {
-            throw new Error('At least one media file is required.');
+            throw new Error("At least one media file is required.");
         }
 
         const primaryCount = Media.filter((m) => m.isPrimary).length;
 
         if (primaryCount > 1) {
-            throw new Error('Only one primary image is allowed.');
+            throw new Error("Only one primary image is allowed.");
         }
 
         if (primaryCount === 0) {
@@ -138,7 +159,7 @@ class ListingService {
                 await ListingRepository.countAmenitiesByIds(Amenities);
 
             if (validAmenityCount !== Amenities.length) {
-                throw new Error('Invalid amenities provided.');
+                throw new Error("Invalid amenities provided.");
             }
         }
 
@@ -146,12 +167,15 @@ class ListingService {
             listing: {
                 SellerID,
                 TierID: Number(TierID),
-                Title,
-                Description,
+                Title: Title.trim(),
+                Description: Description.trim(),
                 Price: Number(Price),
-                Address,
-                NumBedrooms: Number(NumBedrooms),
-                NumBathrooms: Number(NumBathrooms),
+                Address: Address.trim(),
+                PropertyType,
+                Latitude: Latitude ? Number(Latitude) : null,
+                Longitude: Longitude ? Number(Longitude) : null,
+                NumBedrooms: isVacantLand ? 0 : Number(NumBedrooms),
+                NumBathrooms: isVacantLand ? 0 : Number(NumBathrooms),
                 NumParkings: NumParkings ? Number(NumParkings) : 0,
                 AgencyID: AgencyID ? Number(AgencyID) : null
             },

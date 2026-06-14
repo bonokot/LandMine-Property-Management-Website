@@ -50,6 +50,12 @@ export default function Navbar() {
         <div className="navbar-actions">
           {isLoggedIn ? (
             <>
+              {authUser?.UserType === "Seller" && (
+                <Link to="/seller/listings/create" className="navbar-login">
+                  Upload Listing
+                </Link>
+              )}
+              
               <span className="navbar-user">
                 {displayName}
               </span>

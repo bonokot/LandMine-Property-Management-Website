@@ -4,45 +4,31 @@ import { cleanupUploadedFiles } from '../utilities/fileCleanup.js';
 export default class ListingController {
 
     static async createListing(req, res) {
-        try {
-            //convert uploaded files into DB-ready media objects
-            const media = (req.files || []).map(
-                (file, index) => ({
+    try {
+        const media = (req.files || []).map((file, index) => ({
+            url: `/uploads/listings/${file.filename}`,
+            type: "Image",
+            isPrimary: index === 0,
+            displayOrder: index
+        }));
 
-                    url: `/${
-                        file.path.replace(/\\/g, '/')
-                    }`,
+        const payload = {
+            ...req.body,
+            Media: media
+        };
 
-                    type: 'Image',
+        const listingId = await ListingService.createListing(req.user, payload);
 
-                    isPrimary: index === 0,
-
-                    displayOrder: index
-                })
-            );
-
-            //merge multipart form fields with media
-            const payload = {
-                ...req.body,
-                Media: media
-            };
-
-            const listingId = await ListingService.createListing(
-                req.user,
-                payload
-            );
-
-            res.status(201).json({
-                message: "Listing created and pending approval.",
-                listingId
-            });
-        } catch (err) {
-            //cleans up the uploaded files should the database logic fail
-            await cleanupUploadedFiles(req.files);
-
-            res.status(400).json({ error: err.message });
-        }
+        res.status(201).json({
+            message: "Listing submitted successfully and is awaiting approval.",
+            listingId
+        });
+    } catch (err) {
+        res.status(400).json({
+            error: err.message
+        });
     }
+}
 
     static async getListings(req, res) {
     try {

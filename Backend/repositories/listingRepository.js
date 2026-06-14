@@ -76,13 +76,16 @@ class ListingRepository {
                     Description,
                     Price,
                     Address,
+                    PropertyType,
+                    Latitude,
+                    Longitude,
                     NumBedrooms,
                     NumBathrooms,
                     NumParkings,
                     Status,
                     AgencyID
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending', ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending', ?)
                 `,
                 [
                     listing.SellerID,
@@ -91,6 +94,9 @@ class ListingRepository {
                     listing.Description,
                     listing.Price,
                     listing.Address,
+                    listing.PropertyType,
+                    listing.Latitude,
+                    listing.Longitude,
                     listing.NumBedrooms,
                     listing.NumBathrooms,
                     listing.NumParkings,
@@ -120,8 +126,8 @@ class ListingRepository {
                 const mediaValues = media.map((m, index) => [
                     listingId,
                     m.url,
-                    m.type || 'Image',
-                    m.isPrimary || false,
+                    m.type || "Image",
+                    m.isPrimary ? 1 : 0,
                     m.displayOrder ?? index
                 ]);
 

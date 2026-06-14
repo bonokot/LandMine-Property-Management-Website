@@ -75,3 +75,16 @@ export const getListingById = async (id) => {
   const response = await api.get(`/listings/listings/${id}`);
   return response.data;
 };
+
+export const createListing = async (formData) => {
+  const token = localStorage.getItem("landmine_token");
+
+  const response = await api.post("/listings/create", formData, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  return response.data;
+};
