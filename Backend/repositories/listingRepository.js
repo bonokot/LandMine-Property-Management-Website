@@ -185,6 +185,11 @@ class ListingRepository {
             values.push(filters.parkings);
         }
 
+        if (filters.propertyType) {
+            conditions.push(`pl.PropertyType = ?`);
+            values.push(filters.propertyType);
+        }
+
         if (filters.amenities && filters.amenities.length > 0) {
             const amenityPlaceholders = filters.amenities
                 .map(() => '?')
@@ -212,6 +217,7 @@ class ListingRepository {
                 pl.Description,
                 pl.Price,
                 pl.Address,
+                pl.PropertyType,
                 pl.NumBedrooms,
                 pl.NumBathrooms,
                 pl.NumParkings,
@@ -272,6 +278,8 @@ class ListingRepository {
                 pl.Description,
                 pl.Price,
                 pl.Address,
+                pl.Latitude,
+                pl.Longitude,
                 pl.NumBedrooms,
                 pl.NumBathrooms,
                 pl.NumParkings,
@@ -535,6 +543,21 @@ class ListingRepository {
             connection.release();
         }
     }
+
+    static async getAmenities() {
+    const query = `
+        SELECT
+            AmenityID,
+            Name,
+            Description
+        FROM Amenity
+        ORDER BY Name ASC
+    `;
+
+    const [rows] = await db.execute(query);
+
+    return rows;
+}
 }
 
 export default ListingRepository;

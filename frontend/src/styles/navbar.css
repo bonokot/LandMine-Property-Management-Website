@@ -137,3 +137,66 @@
     font-weight: 700;
   }
 }
+
+.navbar-user {
+  color: var(--color-primary);
+  font-weight: 800;
+}
+
+.navbar-logout {
+  border: 1px solid var(--color-primary);
+  background-color: transparent;
+  color: var(--color-primary);
+  padding: 0.7rem 1.1rem;
+  border-radius: var(--radius-md);
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.navbar-logout:hover {
+  background-color: var(--color-primary);
+  color: var(--color-white);
+}
+
+.mobile-user {
+  color: var(--color-primary);
+  font-weight: 800;
+}
+
+.mobile-logout {
+  border: 1px solid var(--color-primary);
+  background-color: transparent;
+  color: var(--color-primary);
+  padding: 0.9rem;
+  border-radius: var(--radius-md);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.navbar-logout:disabled,
+.mobile-logout:disabled {
+  opacity: 0.75;
+  cursor: not-allowed;
+}
+
+.logout-loading {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.logout-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: logout-spin 0.7s linear infinite;
+}
+
+@keyframes logout-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

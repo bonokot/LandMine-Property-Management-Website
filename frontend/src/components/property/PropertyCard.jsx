@@ -11,6 +11,7 @@ export default function PropertyCard({ listing }) {
   const description = listing.Description || listing.description || "";
   const price = listing.Price || listing.price;
   const address = listing.Address || listing.address || "Address unavailable";
+  const propertyType = listing.PropertyType || listing.propertyType || "Property";
 
   const bedrooms = listing.NumBedrooms ?? listing.numBedrooms ?? 0;
   const bathrooms = listing.NumBathrooms ?? listing.numBathrooms ?? 0;
@@ -92,7 +93,7 @@ export default function PropertyCard({ listing }) {
         <div className="property-card-footer">
           <span>
             <FiHome />
-            {tierName || "Property"}
+            {propertyType}
           </span>
 
           <Link to={`/listings/${listingId}`} className="property-details-link">

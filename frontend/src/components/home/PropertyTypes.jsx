@@ -8,31 +8,31 @@ const propertyTypes = [
     title: "Houses",
     description: "Find spacious family homes across South Africa.",
     icon: FaHome,
-    path: "/listings?type=house",
+    path: "/listings?propertyType=House",
   },
   {
     title: "Apartments",
     description: "Browse modern apartments in prime locations.",
     icon: FaBuilding,
-    path: "/listings?type=apartment",
+    path: "/listings?propertyType=Apartment",
   },
   {
     title: "Townhouses",
     description: "Discover secure and convenient townhouse living.",
     icon: FaCity,
-    path: "/listings?type=townhouse",
+    path: "/listings?propertyType=Townhouse",
   },
   {
     title: "Vacant Land",
     description: "Explore land opportunities for building or investment.",
     icon: MdLandscape,
-    path: "/listings?type=land",
+    path: "/listings?propertyType=Vacant%20Land",
   },
   {
     title: "Commercial",
     description: "View spaces for offices, retail and business use.",
     icon: FaWarehouse,
-    path: "/listings?type=commercial",
+    path: "/listings?propertyType=Commercial",
   },
 ];
 

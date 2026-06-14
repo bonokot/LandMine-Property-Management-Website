@@ -6,8 +6,9 @@ import {uploadListingMedia} from '../middleware/uploadMiddleware.js';
 const router = express.Router();
 
 router.post('/create', authMiddleware, uploadListingMedia, ListingController.createListing);
+router.get('/amenities', ListingController.getAmenities);
 router.get('/listings', ListingController.getListings);
-router.get('/listing/:id', ListingController.getListing);
+router.get('/listings/:id', ListingController.getListing);
 router.put('/updateListing/:id', authMiddleware, ListingController.updateListing);
 
 export default router;

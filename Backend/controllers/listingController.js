@@ -139,4 +139,16 @@ export default class ListingController {
             });
         }
     }
+
+    static async getAmenities(req, res) {
+        try {
+            const amenities = await ListingService.getAmenities();
+
+            res.json(amenities);
+        } catch (err) {
+            res.status(500).json({
+                error: err.message
+            });
+        }
+    }
 }

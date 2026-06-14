@@ -167,6 +167,7 @@ class ListingService {
             bedrooms,
             bathrooms,
             parkings,
+            propertyType,
             amenities,
             page = 1,
             limit = 10
@@ -181,6 +182,7 @@ class ListingService {
             bedrooms: bedrooms ? Number(bedrooms) : null,
             bathrooms: bathrooms ? Number(bathrooms) : null,
             parkings: parkings ? Number(parkings) : null,
+            propertyType: propertyType || null,
             amenities: this.parseIdArray(amenities),
             offset: (safePage - 1) * safeLimit,
             limit: safeLimit
@@ -338,6 +340,10 @@ class ListingService {
         }
 
         await ListingRepository.deleteListing(listingId);
+    }
+
+    static async getAmenities() {
+        return await ListingRepository.getAmenities();
     }
 }
 

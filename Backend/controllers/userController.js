@@ -44,28 +44,65 @@ export default class UserController {
     static async login(req, res) {
         try {
             const { Email, Password } = req.body;
-            //check if email exists
+
+            // Check if email exists
             const user = await UserRepository.findUserByEmail(Email);
+
             if (!user) {
-                return res.status(404).json({ message: "User not found." });
+                return res.status(404).json({
+                    message: "User not found."
+                });
             }
 
-            //check if password is correct
+            // Check if password is correct
             const match = await bcrypt.compare(Password, user.PasswordHash);
+
             if (!match) {
-                return res.status(401).json({ message: "Incorrect password." });
+                return res.status(401).json({
+                    message: "Incorrect password."
+                });
             }
 
-            //assign session token
-            const token = jwt.sign(
-                { userId: user.UserID, role: user.UserType },
-                JWT_SECRET,
-                { expiresIn: '1h' }
+            const roleId = await UserRepository.getRoleSpecificId(
+                user.UserID,
+                user.UserType
             );
 
-            res.json({ token, message: "User successfully logged in." });
+            // Assign session token
+            const token = jwt.sign(
+                {
+                    userId: user.UserID,
+                    role: user.UserType,
+                    roleId
+                },
+                JWT_SECRET,
+                {
+                    expiresIn: "1h"
+                }
+            );
+
+            res.json({
+                message: "User successfully logged in.",
+                token,
+                user: {
+                    UserID: user.UserID,
+                    RoleID: roleId,
+
+                    BuyerID: user.UserType === "Buyer" ? roleId : null,
+                    SellerID: user.UserType === "Seller" ? roleId : null,
+                    AdminID: user.UserType === "Admin" ? roleId : null,
+
+                    FirstName: user.FirstName,
+                    Surname: user.Surname,
+                    Email: user.Email,
+                    PhoneNumber: user.PhoneNumber,
+                    UserType: user.UserType
+                }
+            });
         } catch (err) {
-            res.status(500).json({ error: err.message });
+            res.status(500).json({
+                error: err.message
+            });
         }
     }
 

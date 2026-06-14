@@ -1,10 +1,22 @@
 import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { FiMenu, FiX } from "react-icons/fi";
+import { useAuth } from "../../context/AuthContext";
 import "../../styles/navbar.css";
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
+
+  const { authUser, isLoggedIn, isLoggingOut, logout } = useAuth();
+
+  const displayName =
+  authUser?.FirstName ||
+  authUser?.firstName ||
+  authUser?.Name ||
+  authUser?.name ||
+  authUser?.Email ||
+  authUser?.email ||
+  "User";
 
   const closeMenu = () => {
     setIsOpen(false);
@@ -36,13 +48,39 @@ export default function Navbar() {
         </div>
 
         <div className="navbar-actions">
-          <Link to="/login" className="navbar-login">
-            Login
-          </Link>
+          {isLoggedIn ? (
+            <>
+              <span className="navbar-user">
+                {displayName}
+              </span>
 
-          <Link to="/register" className="navbar-register">
-            Register
-          </Link>
+              <button
+                type="button"
+                className="navbar-logout"
+                onClick={logout}
+                disabled={isLoggingOut}
+              >
+                {isLoggingOut ? (
+                  <span className="logout-loading">
+                    <span className="logout-spinner"></span>
+                    Logging out
+                  </span>
+                ) : (
+                  "Logout"
+                )}
+              </button>
+            </>
+          ) : (
+            <>
+              <Link to="/login" className="navbar-login">
+                Login
+              </Link>
+
+              <Link to="/register" className="navbar-register">
+                Register
+              </Link>
+            </>
+          )}
         </div>
 
         <button
@@ -74,13 +112,42 @@ export default function Navbar() {
           </NavLink>
 
           <div className="mobile-actions">
-            <Link to="/login" className="mobile-login" onClick={closeMenu}>
-              Login
-            </Link>
+            {isLoggedIn ? (
+              <>
+                <span className="mobile-user">
+                  {displayName}
+                </span>
 
-            <Link to="/register" className="mobile-register" onClick={closeMenu}>
-              Register
-            </Link>
+                <button
+                  type="button"
+                  className="mobile-logout"
+                  disabled={isLoggingOut}
+                  onClick={() => {
+                    logout();
+                    closeMenu();
+                  }}
+                >
+                  {isLoggingOut ? (
+                    <span className="logout-loading">
+                      <span className="logout-spinner"></span>
+                      Logging out
+                    </span>
+                  ) : (
+                    "Logout"
+                  )}
+                </button>
+              </>
+            ) : (
+              <>
+                <Link to="/login" className="mobile-login" onClick={closeMenu}>
+                  Login
+                </Link>
+
+                <Link to="/register" className="mobile-register" onClick={closeMenu}>
+                  Register
+                </Link>
+              </>
+            )}
           </div>
         </div>
       )}

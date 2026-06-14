@@ -110,6 +110,36 @@ class UserRepository {
             [id]
         );
     }
+
+    static async getRoleSpecificId(userId, userType) {
+        let query = "";
+
+        if (userType === "Buyer") {
+            query = `
+                SELECT BuyerID AS RoleID
+                FROM Buyer
+                WHERE UserID = ?
+            `;
+        } else if (userType === "Seller") {
+            query = `
+                SELECT SellerID AS RoleID
+                FROM Seller
+                WHERE UserID = ?
+            `;
+        } else if (userType === "Admin") {
+            query = `
+                SELECT AdminID AS RoleID
+                FROM Admin
+                WHERE UserID = ?
+            `;
+        } else {
+            return null;
+        }
+
+        const [rows] = await db.execute(query, [userId]);
+
+        return rows[0]?.RoleID || null;
+    }
 }
 
 export default UserRepository;

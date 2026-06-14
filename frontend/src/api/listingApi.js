@@ -48,14 +48,30 @@ export const getListings = async (filters = {}) => {
   return normalizeListingsResponse(response.data);
 };
 
-export const getFeaturedListings = async () => {
-  const response = await api.get("/listings/listings");
+export const getAmenities = async () => {
+  const response = await api.get("/listings/amenities");
+  return response.data;
+};
 
-  console.log("Listings API response:", response.data);
+export const getFeaturedListings = async () => {
+  const response = await api.get("/listings/listings", {
+    params: {
+      limit: 10,
+    },
+  });
 
   const listings = normalizeListingsResponse(response.data);
 
   const featuredListings = listings.filter(isFeaturedListing);
 
-  return featuredListings.slice(0, 6);
+  if (featuredListings.length > 0) {
+    return featuredListings.slice(0, 6);
+  }
+
+  return listings.slice(0, 6);
+};
+
+export const getListingById = async (id) => {
+  const response = await api.get(`/listings/listings/${id}`);
+  return response.data;
 };

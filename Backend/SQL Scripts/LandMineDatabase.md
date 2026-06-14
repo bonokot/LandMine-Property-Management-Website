@@ -937,3 +937,44 @@ SET SQL_SAFE_UPDATES = 1;
 <!-- Create an index on the property type since it will be used to filter listings -->
 CREATE INDEX idx_listing_property_type
 ON PropertyListing(PropertyType);
+
+<!-- Add latitude and longitude columns to allow Google Maps API integration -->
+
+ALTER TABLE PropertyListing
+ADD COLUMN Latitude DECIMAL(10, 7) NULL AFTER Address,
+ADD COLUMN Longitude DECIMAL(10, 7) NULL AFTER Latitude;
+
+<!-- Uodate current database rows to include values for latitude and longitude -->
+SET SQL_SAFE_UPDATES = 0;
+
+UPDATE PropertyListing
+SET Latitude = -26.1076,
+    Longitude = 28.0567
+WHERE Title = 'Sandton Luxury Apartment';
+
+UPDATE PropertyListing
+SET Latitude = -26.0209,
+    Longitude = 28.1113
+WHERE Title = 'Waterfall Family Home';
+
+UPDATE PropertyListing
+SET Latitude = -25.7461,
+    Longitude = 28.1881
+WHERE Title = 'Pretoria Townhouse';
+
+UPDATE PropertyListing
+SET Latitude = -33.9249,
+    Longitude = 18.4241
+WHERE Title = 'Cape Town Coastal Apartment';
+
+UPDATE PropertyListing
+SET Latitude = -26.0936,
+    Longitude = 27.9787
+WHERE Title = 'Randburg Family House';
+
+UPDATE PropertyListing
+SET Latitude = -25.8601,
+    Longitude = 28.1894
+WHERE Title = 'Centurion Starter Apartment';
+
+SET SQL_SAFE_UPDATES = 1;

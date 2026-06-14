@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import "../../styles/searchbar.css";
 
 const priceOptions = [
@@ -15,6 +16,8 @@ const priceOptions = [
 ];
 
 export default function SearchBar() {
+  const navigate = useNavigate();
+
   const [filters, setFilters] = useState({
     location: "",
     propertyType: "",
@@ -33,7 +36,16 @@ export default function SearchBar() {
 
   const handleSearch = (event) => {
     event.preventDefault();
-    console.log("Search filters:", filters);
+
+    const params = new URLSearchParams();
+
+    Object.entries(filters).forEach(([key, value]) => {
+      if (value) {
+        params.append(key, value);
+      }
+    });
+
+    navigate(`/listings?${params.toString()}`);
   };
 
   return (
@@ -55,7 +67,7 @@ export default function SearchBar() {
         <option value="House">House</option>
         <option value="Apartment">Apartment</option>
         <option value="Townhouse">Townhouse</option>
-        <option value="Land">Land</option>
+        <option value="Vacant Land">Vacant Land</option>
         <option value="Commercial">Commercial</option>
       </select>
 
