@@ -1,0 +1,269 @@
+.mock-paygate-page {
+  background-color: var(--color-background);
+  padding: 8rem 0 5rem;
+  min-height: 100vh;
+}
+
+.mock-paygate-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--color-primary);
+  font-weight: 900;
+  margin-bottom: 1.5rem;
+}
+
+.mock-paygate-back:hover {
+  color: var(--color-secondary);
+}
+
+.mock-paygate-layout {
+  display: grid;
+  grid-template-columns: 1fr 420px;
+  gap: 2rem;
+  align-items: start;
+}
+
+.mock-paygate-summary h1 {
+  color: var(--color-primary);
+  font-size: clamp(2.2rem, 4vw, 3.4rem);
+  margin: 0 0 0.8rem;
+}
+
+.mock-paygate-summary > p {
+  color: var(--color-gray);
+  line-height: 1.7;
+  max-width: 680px;
+  margin: 0 0 1.5rem;
+}
+
+.payment-summary-card,
+.mock-card-panel,
+.mock-paygate-message {
+  background-color: var(--color-white);
+  border: 1px solid var(--color-light-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+}
+
+.payment-summary-card {
+  padding: 1.4rem;
+}
+
+.payment-summary-card h2 {
+  color: var(--color-primary);
+  margin: 0 0 0.4rem;
+}
+
+.payment-summary-card > p {
+  color: var(--color-gray);
+  line-height: 1.5;
+  margin: 0 0 1.1rem;
+}
+
+.payment-summary-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  border-top: 1px solid var(--color-light-border);
+  padding: 0.9rem 0;
+}
+
+.payment-summary-row:last-child {
+  padding-bottom: 0;
+}
+
+.payment-summary-row span {
+  color: var(--color-gray);
+  font-weight: 700;
+}
+
+.payment-summary-row strong {
+  color: var(--color-primary);
+  text-align: right;
+}
+
+.mock-card-panel {
+  padding: 1.4rem;
+  position: sticky;
+  top: 100px;
+}
+
+.secure-payment-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-primary);
+  font-weight: 900;
+  margin-bottom: 1rem;
+}
+
+.mock-paygate-alert {
+  background-color: #ffe8e8;
+  border: 1px solid #f5b5b5;
+  color: #b00020;
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1rem;
+  font-weight: 800;
+  margin-bottom: 1rem;
+}
+
+.mock-payment-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.mock-card-preview {
+  background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+  color: var(--color-white);
+  border-radius: var(--radius-xl);
+  padding: 1.2rem;
+  margin-bottom: 0.5rem;
+  min-height: 170px;
+  display: grid;
+  align-content: space-between;
+}
+
+.mock-card-preview div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.mock-card-preview span {
+  font-weight: 900;
+}
+
+.mock-card-preview strong {
+  font-size: 1.25rem;
+  letter-spacing: 1px;
+}
+
+.mock-card-preview p {
+  margin: 0;
+  opacity: 0.9;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.mock-form-group {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.mock-form-group label {
+  color: var(--color-primary);
+  font-weight: 900;
+}
+
+.mock-form-group input {
+  width: 100%;
+  border: 1px solid var(--color-light-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  padding: 0.9rem;
+  font-family: inherit;
+  outline: none;
+}
+
+.mock-form-group input:focus {
+  border-color: var(--color-secondary);
+  background-color: var(--color-white);
+  box-shadow: 0 0 0 3px rgba(139, 112, 87, 0.16);
+}
+
+.mock-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem;
+}
+
+.mock-payment-form button,
+.already-paid-box a,
+.mock-paygate-message a {
+  border: none;
+  background-color: var(--color-primary);
+  color: var(--color-white);
+  border-radius: var(--radius-md);
+  padding: 0.95rem 1rem;
+  font-weight: 900;
+  cursor: pointer;
+  text-align: center;
+}
+
+.mock-payment-form button:hover,
+.already-paid-box a:hover,
+.mock-paygate-message a:hover {
+  background-color: #4a3f34;
+}
+
+.mock-payment-form button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.already-paid-box {
+  text-align: center;
+}
+
+.already-paid-box h2 {
+  color: var(--color-primary);
+  margin: 0 0 0.5rem;
+}
+
+.already-paid-box p {
+  color: var(--color-gray);
+  line-height: 1.6;
+}
+
+.already-paid-box a {
+  display: inline-flex;
+  margin-top: 0.8rem;
+}
+
+.mock-paygate-message {
+  padding: 2rem;
+  text-align: center;
+}
+
+.mock-paygate-message h2 {
+  color: var(--color-primary);
+}
+
+.mock-paygate-message.error h2,
+.mock-paygate-message.error p {
+  color: #b00020;
+}
+
+.mock-paygate-message a {
+  display: inline-flex;
+  margin-top: 1rem;
+}
+
+@media (max-width: 950px) {
+  .mock-paygate-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .mock-card-panel {
+    position: static;
+  }
+}
+
+@media (max-width: 560px) {
+  .mock-paygate-page {
+    padding-top: 7rem;
+  }
+
+  .mock-form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .payment-summary-row {
+    flex-direction: column;
+  }
+
+  .payment-summary-row strong {
+    text-align: left;
+  }
+}

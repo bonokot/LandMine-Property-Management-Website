@@ -17,6 +17,11 @@ const getStatusClass = (status) => {
   return "status-pending";
 };
 
+const getPaymentStatusClass = (status) => {
+  if (status === "Paid") return "payment-paid";
+  return "payment-not-paid";
+};
+
 export default function SellerDashboard() {
   const { authUser } = useAuth();
 
@@ -49,6 +54,10 @@ export default function SellerDashboard() {
     (listing) => listing.Status === "Rejected"
   ).length;
 
+  const unpaidListings = listings.filter(
+    (listing) => listing.PaymentStatus === "Not Paid"
+  ).length;
+
   const newInquiryCount = inquiries.filter(
     (inquiry) => inquiry.Status === "New"
   ).length;
@@ -67,8 +76,8 @@ export default function SellerDashboard() {
               </h1>
 
               <p>
-                Manage your submitted property listings and track their approval
-                status.
+                Manage your submitted property listings, payments, and admin
+                approval status.
               </p>
             </div>
 
@@ -79,6 +88,7 @@ export default function SellerDashboard() {
                 aria-label="View buyer inquiries"
               >
                 <FiBell />
+
                 {newInquiryCount > 0 && (
                   <span className="notification-count">
                     {newInquiryCount}
@@ -112,15 +122,18 @@ export default function SellerDashboard() {
             </div>
 
             <div className="dashboard-stat-card">
-              <span>Rejected</span>
-              <strong>{rejectedListings}</strong>
+              <span>Unpaid</span>
+              <strong>{unpaidListings}</strong>
             </div>
           </div>
 
           <div className="seller-listings-section">
             <div className="seller-listings-header">
               <h2>My Listings</h2>
-              <p>Listings are only visible publicly once approved by admin.</p>
+              <p>
+                Listings are only visible publicly once approved by admin.
+                Payments are handled through the mock paygate.
+              </p>
             </div>
 
             {isLoading && (
@@ -156,6 +169,9 @@ export default function SellerDashboard() {
               <div className="seller-listings-grid">
                 {listings.map((listing) => {
                   const imageUrl = getImageUrl(listing.PrimaryImage);
+                  const paymentStatus = listing.PaymentStatus || "Not Paid";
+                  const paymentAmount =
+                    listing.PaymentAmount ?? listing.Amount ?? 0;
 
                   return (
                     <article
@@ -196,6 +212,24 @@ export default function SellerDashboard() {
                           <span>{listing.AmenityCount} amenities</span>
                         </div>
 
+                        <div className="seller-payment-box">
+                          <div>
+                            <span className="seller-payment-label">
+                              Payment
+                            </span>
+
+                            <strong>{formatRand(paymentAmount)}</strong>
+                          </div>
+
+                          <span
+                            className={`seller-payment-status ${getPaymentStatusClass(
+                              paymentStatus
+                            )}`}
+                          >
+                            {paymentStatus}
+                          </span>
+                        </div>
+
                         {listing.Status === "Rejected" &&
                           listing.RejectionReason && (
                             <div className="rejection-box">
@@ -205,18 +239,34 @@ export default function SellerDashboard() {
                           )}
 
                         <div className="seller-listing-actions">
-                          {listing.Status === "Approved" && (
+                          {listing.Status === "Approved" && paymentStatus === "Paid" && (
                             <Link to={`/listings/${listing.ListingID}`}>
                               View Public Page
                             </Link>
                           )}
 
-                          {(listing.Status === "Rejected" || listing.Status === "Pending") && (
+                          {listing.Status === "Approved" && paymentStatus !== "Paid" && (
+                            <span className="disabled-action">
+                              Pay to publish listing
+                            </span>
+                          )}
+
+                          {(listing.Status === "Rejected" ||
+                            listing.Status === "Pending") && (
                             <Link
                               to={`/seller/listings/${listing.ListingID}/edit`}
                               className="edit-listing-btn"
                             >
                               Edit Listing
+                            </Link>
+                          )}
+
+                          {paymentStatus !== "Paid" && listing.PaymentID && (
+                            <Link
+                              to={`/seller/payments/${listing.PaymentID}/pay`}
+                              className="pay-now-btn"
+                            >
+                              Pay Now
                             </Link>
                           )}
 
@@ -226,7 +276,7 @@ export default function SellerDashboard() {
                             </span>
                           )}
                         </div>
-                                              </div>
+                      </div>
                     </article>
                   );
                 })}

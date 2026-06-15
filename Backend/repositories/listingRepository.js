@@ -106,6 +106,24 @@ class ListingRepository {
 
             const listingId = result.insertId;
 
+            await connection.execute(
+                `
+                INSERT INTO Payment
+                (
+                    ListingID,
+                    SellerID,
+                    Amount,
+                    PaymentStatus
+                )
+                VALUES (?, ?, ?, 'Not Paid')
+                `,
+                [
+                    listingId,
+                    listing.SellerID,
+                    listing.TierPrice
+                ]
+            );
+
             if (amenities.length) {
                 const amenityValues = amenities.map((amenityId) => [
                     listingId,
@@ -161,7 +179,8 @@ class ListingRepository {
     static async getListings(filters) {
         const conditions = [
             `pl.Status = 'Approved'`,
-            `pl.IsDeleted = FALSE`
+            `pl.IsDeleted = FALSE`,
+            `p.PaymentStatus = 'Paid'`
         ];
 
         const values = [];
@@ -242,6 +261,9 @@ class ListingRepository {
             INNER JOIN ListingTier lt
                 ON pl.TierID = lt.TierID
 
+            INNER JOIN Payment p
+                ON pl.ListingID = p.ListingID
+
             LEFT JOIN Media m
                 ON pl.ListingID = m.ListingID
                 AND m.IsPrimary = TRUE
@@ -321,12 +343,16 @@ class ListingRepository {
             INNER JOIN ListingTier lt
                 ON pl.TierID = lt.TierID
 
+            INNER JOIN Payment p
+                ON pl.ListingID = p.ListingID
+
             LEFT JOIN Agency agency
                 ON pl.AgencyID = agency.AgencyID
 
             WHERE pl.ListingID = ?
             AND pl.Status = 'Approved'
             AND pl.IsDeleted = FALSE
+            AND p.PaymentStatus = 'Paid'
         `;
 
         const [rows] = await db.execute(query, [listingId]);
@@ -583,7 +609,12 @@ class ListingRepository {
 
                 m.Url AS PrimaryImage,
 
-                COALESCE(amenityData.AmenityCount, 0) AS AmenityCount
+                COALESCE(amenityData.AmenityCount, 0) AS AmenityCount,
+
+                p.PaymentID,
+                p.Amount AS PaymentAmount,
+                p.PaymentStatus,
+                p.PaymentDate
 
             FROM PropertyListing pl
 
@@ -602,6 +633,9 @@ class ListingRepository {
                 GROUP BY ListingID
             ) amenityData
                 ON pl.ListingID = amenityData.ListingID
+
+            LEFT JOIN Payment p
+                ON pl.ListingID = p.ListingID
 
             WHERE pl.SellerID = ?
             AND pl.IsDeleted = FALSE

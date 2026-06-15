@@ -19,9 +19,9 @@ function authMiddleware(req, res, next) {
         const decoded = jwt.verify(token, JWT_SECRET);
 
         req.user = {
-            userId: decoded.userId,
-            userType: decoded.role,
-            roleId: decoded.roleId
+            userId: decoded.userId || decoded.UserID,
+            userType: decoded.role || decoded.Role,
+            roleId: decoded.roleId || decoded.RoleID
         };
 
         next();

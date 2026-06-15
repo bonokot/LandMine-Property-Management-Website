@@ -418,3 +418,62 @@
     white-space: normal;
   }
 }
+
+.seller-payment-box {
+  background-color: var(--color-white);
+  border: 1px solid var(--color-light-border);
+  border-radius: var(--radius-lg);
+  padding: 0.9rem;
+  margin-top: 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.seller-payment-box strong {
+  display: block;
+  color: var(--color-primary);
+  font-size: 1.05rem;
+  margin-top: 0.2rem;
+}
+
+.seller-payment-label {
+  color: var(--color-gray);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.seller-payment-status {
+  border-radius: 999px;
+  padding: 0.4rem 0.7rem;
+  font-size: 0.78rem;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.payment-paid {
+  background-color: #e9f8ef;
+  color: #1f7a3f;
+}
+
+.payment-not-paid {
+  background-color: #ffe8e8;
+  color: #b00020;
+}
+
+.pay-now-btn {
+  background-color: #1f7a3f !important;
+  color: var(--color-white) !important;
+}
+
+.pay-now-btn:hover {
+  background-color: #16622f !important;
+}
+
+@media (max-width: 560px) {
+  .seller-payment-box {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

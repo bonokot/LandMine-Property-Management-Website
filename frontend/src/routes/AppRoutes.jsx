@@ -13,6 +13,7 @@ import ListingRepresentation from "../pages/ListingRepresentation";
 import BuyerDashboard from "../pages/BuyerDashboard";
 import SellerInquiries from "../pages/SellerInquiries";
 import EditListing from "../pages/EditListing";
+import MockPaygate from "../pages/MockPaygate";
 
 function PlaceholderPage({ title }) {
   return (
@@ -97,6 +98,14 @@ export default function AppRoutes() {
         element={
           <ProtectedRoute allowedRoles={["Seller"]}>
             <EditListing />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/seller/payments/:paymentId/pay"
+        element={
+          <ProtectedRoute allowedRoles={["Seller"]}>
+            <MockPaygate />
           </ProtectedRoute>
         }
       />

@@ -1106,3 +1106,30 @@ SET LastSubmittedAt = CreatedDate
 WHERE LastSubmittedAt IS NULL;
 
 SET SQL_SAFE_UPDATES = 1;
+
+<!-- Insert 'not paid' payment value for all listings without a payment status -->
+INSERT INTO Payment
+(
+    ListingID,
+    SellerID,
+    Amount,
+    PaymentStatus
+)
+SELECT
+    pl.ListingID,
+    pl.SellerID,
+    lt.Price,
+    'Not Paid'
+FROM PropertyListing pl
+INNER JOIN ListingTier lt
+    ON pl.TierID = lt.TierID
+LEFT JOIN Payment p
+    ON pl.ListingID = p.ListingID
+WHERE p.PaymentID IS NULL
+AND pl.IsDeleted = FALSE;
+
+<!-- Update the payment status of these to paid so that they are visible on the website (test data) -->
+UPDATE Payment
+SET PaymentStatus = 'Paid',
+    PaymentDate = NOW()
+WHERE ListingID IN (1, 2, 3, 4, 5, 6);

@@ -167,6 +167,7 @@ class ListingService {
             listing: {
                 SellerID,
                 TierID: Number(TierID),
+                TierPrice: Number(tier.Price),
                 Title: Title.trim(),
                 Description: Description.trim(),
                 Price: Number(Price),
@@ -216,10 +217,17 @@ class ListingService {
     }
 
     static async getSellerListings(user) {
-        const seller = await ListingRepository.getSellerByUserId(user.userId);
+        const userId = user?.userId || user?.UserID;
+        const userType = user?.userType || user?.UserType;
+
+        if (!user || userType !== "Seller") {
+            throw new Error("Only sellers can view seller dashboard listings.");
+        }
+
+        const seller = await ListingRepository.getSellerByUserId(userId);
 
         if (!seller) {
-            throw new Error("Only sellers can view seller dashboard listings.");
+            throw new Error("Seller profile could not be found.");
         }
 
         return await ListingRepository.getListingsBySellerId(seller.SellerID);
