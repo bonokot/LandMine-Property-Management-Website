@@ -248,31 +248,103 @@ class ListingService {
         };
     }
 
+    static async getEditableListing(listingId, user) {
+        if (!listingId || isNaN(listingId)) {
+            throw new Error("The listing ID provided is invalid.");
+        }
+
+        const listing = await ListingRepository.getEditableListingBase(listingId);
+
+        if (!listing) {
+            throw new Error("Listing could not be found.");
+        }
+
+        if (listing.UserID !== user.userId) {
+            throw new Error("Unauthorized seller.");
+        }
+
+        if (listing.Status === "Approved") {
+            throw new Error("Approved listings cannot be edited directly.");
+        }
+
+        const [media, amenities] = await Promise.all([
+            ListingRepository.getListingMedia(listingId),
+            ListingRepository.getListingAmenities(listingId)
+        ]);
+
+        return {
+            ...listing,
+            Media: media,
+            Amenities: amenities
+        };
+    }
+
     static async updateListing(listingId, user, payload) {
         if (!listingId || isNaN(listingId)) {
-            throw new Error('The listing ID provided is invalid.');
+            throw new Error("The listing ID provided is invalid.");
         }
 
         const listing = await ListingRepository.getListingToUpdate(listingId);
 
         if (!listing) {
-            throw new Error('The listing was not found.');
+            throw new Error("The listing was not found.");
         }
 
         if (listing.UserID !== user.userId) {
-            throw new Error('Unauthorized seller.');
+            throw new Error("Unauthorized seller.");
         }
 
-        if (listing.Status === 'Approved') {
-            throw new Error('Approved listings cannot be edited directly.');
+        if (listing.Status === "Approved") {
+            throw new Error("Approved listings cannot be edited directly.");
         }
+
+        const isResubmission = listing.Status === "Rejected";
 
         const updatePayload = {
             ...payload
         };
 
-        if (payload.Amenities !== undefined) {
-            updatePayload.Amenities = this.parseIdArray(payload.Amenities);
+        updatePayload.IsResubmission = isResubmission;
+
+        if (updatePayload.Title !== undefined && !updatePayload.Title.trim()) {
+            throw new Error("Listing title is required.");
+        }
+
+        if (
+            updatePayload.Description !== undefined &&
+            !updatePayload.Description.trim()
+        ) {
+            throw new Error("Listing description is required.");
+        }
+
+        if (
+            updatePayload.Price !== undefined &&
+            Number(updatePayload.Price) <= 0
+        ) {
+            throw new Error("A valid listing price is required.");
+        }
+
+        if (updatePayload.Address !== undefined && !updatePayload.Address.trim()) {
+            throw new Error("Listing address is required.");
+        }
+
+        const allowedPropertyTypes = [
+            "House",
+            "Apartment",
+            "Townhouse",
+            "Vacant Land",
+            "Commercial"
+        ];
+
+        if (
+            updatePayload.PropertyType !== undefined &&
+            !allowedPropertyTypes.includes(updatePayload.PropertyType)
+        ) {
+            throw new Error("Invalid property type selected.");
+        }
+
+        if (updatePayload.Amenities !== undefined) {
+            updatePayload.Amenities = this.parseIdArray(updatePayload.Amenities);
 
             if (updatePayload.Amenities.length) {
                 const validAmenityCount =
@@ -281,54 +353,82 @@ class ListingService {
                     );
 
                 if (validAmenityCount !== updatePayload.Amenities.length) {
-                    throw new Error('Invalid amenities provided.');
+                    throw new Error("Invalid amenities provided.");
                 }
             }
         }
 
-        if (payload.Media !== undefined) {
-            updatePayload.Media = this.parseMediaArray(payload.Media);
+        if (updatePayload.Media !== undefined) {
+            updatePayload.Media = this.parseMediaArray(updatePayload.Media);
 
-            const primaryCount = updatePayload.Media.filter(
-                (m) => m.isPrimary
-            ).length;
+            if (updatePayload.Media.length) {
+                const primaryCount = updatePayload.Media.filter(
+                    (m) => m.isPrimary
+                ).length;
 
-            if (primaryCount > 1) {
-                throw new Error('Only one primary image is permitted.');
-            }
+                if (primaryCount > 1) {
+                    throw new Error("Only one primary image is permitted.");
+                }
 
-            if (updatePayload.Media.length && primaryCount === 0) {
-                updatePayload.Media[0].isPrimary = true;
+                if (primaryCount === 0) {
+                    updatePayload.Media[0].isPrimary = true;
+                }
             }
         }
 
-        if (updatePayload.TierID !== undefined) {
+        if (updatePayload.TierID !== undefined && updatePayload.TierID !== "") {
             const tier = await ListingRepository.getTierById(
                 Number(updatePayload.TierID)
             );
 
             if (!tier) {
-                throw new Error('Invalid listing tier selected.');
+                throw new Error("Invalid listing tier selected.");
             }
 
             updatePayload.TierID = Number(updatePayload.TierID);
         }
 
-        if (updatePayload.AgencyID) {
+        if (updatePayload.AgencyID !== undefined && updatePayload.AgencyID !== "") {
             const agencyLink = await ListingRepository.getSellerAgencyLink(
                 listing.SellerID,
                 Number(updatePayload.AgencyID)
             );
 
             if (!agencyLink) {
-                throw new Error('Seller not linked to this agency.');
+                throw new Error("Seller not linked to this agency.");
             }
 
             updatePayload.AgencyID = Number(updatePayload.AgencyID);
         }
 
+        if (updatePayload.AgencyID === "") {
+            updatePayload.AgencyID = null;
+        }
+
+        if (updatePayload.Title !== undefined) {
+            updatePayload.Title = updatePayload.Title.trim();
+        }
+
+        if (updatePayload.Description !== undefined) {
+            updatePayload.Description = updatePayload.Description.trim();
+        }
+
+        if (updatePayload.Address !== undefined) {
+            updatePayload.Address = updatePayload.Address.trim();
+        }
+
         if (updatePayload.Price !== undefined) {
             updatePayload.Price = Number(updatePayload.Price);
+        }
+
+        if (updatePayload.Latitude !== undefined) {
+            updatePayload.Latitude =
+                updatePayload.Latitude === "" ? null : Number(updatePayload.Latitude);
+        }
+
+        if (updatePayload.Longitude !== undefined) {
+            updatePayload.Longitude =
+                updatePayload.Longitude === "" ? null : Number(updatePayload.Longitude);
         }
 
         if (updatePayload.NumBedrooms !== undefined) {
@@ -341,6 +441,11 @@ class ListingService {
 
         if (updatePayload.NumParkings !== undefined) {
             updatePayload.NumParkings = Number(updatePayload.NumParkings);
+        }
+
+        if (updatePayload.PropertyType === "Vacant Land") {
+            updatePayload.NumBedrooms = 0;
+            updatePayload.NumBathrooms = 0;
         }
 
         const oldMedia =

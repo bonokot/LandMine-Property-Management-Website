@@ -409,15 +409,18 @@ class ListingRepository {
             await connection.beginTransaction();
 
             const allowedFields = [
-                'Title',
-                'Description',
-                'Price',
-                'Address',
-                'NumBedrooms',
-                'NumBathrooms',
-                'NumParkings',
-                'TierID',
-                'AgencyID'
+                "TierID",
+                "Title",
+                "Description",
+                "Price",
+                "Address",
+                "PropertyType",
+                "Latitude",
+                "Longitude",
+                "NumBedrooms",
+                "NumBathrooms",
+                "NumParkings",
+                "AgencyID"
             ];
 
             const updates = [];
@@ -426,7 +429,7 @@ class ListingRepository {
             for (const field of allowedFields) {
                 if (payload[field] !== undefined) {
                     updates.push(`${field} = ?`);
-                    values.push(payload[field] || null);
+                    values.push(payload[field]);
                 }
             }
 
@@ -434,17 +437,24 @@ class ListingRepository {
             updates.push(`ApprovedBy = NULL`);
             updates.push(`ApprovedAt = NULL`);
             updates.push(`RejectionReason = NULL`);
+            updates.push(`LastSubmittedAt = NOW()`);
 
-            values.push(listingId);
+            if (payload.IsResubmission) {
+                updates.push(`ResubmissionCount = ResubmissionCount + 1`);
+            }
 
-            await connection.execute(
-                `
-                UPDATE PropertyListing
-                SET ${updates.join(', ')}
-                WHERE ListingID = ?
-                `,
-                values
-            );
+            if (updates.length) {
+                values.push(listingId);
+
+                await connection.execute(
+                    `
+                    UPDATE PropertyListing
+                    SET ${updates.join(", ")}
+                    WHERE ListingID = ?
+                    `,
+                    values
+                );
+            }
 
             if (payload.Amenities !== undefined) {
                 await connection.execute(
@@ -485,8 +495,8 @@ class ListingRepository {
                     const mediaValues = payload.Media.map((m, index) => [
                         listingId,
                         m.url,
-                        m.type || 'Image',
-                        m.isPrimary || false,
+                        m.type || "Image",
+                        m.isPrimary ? 1 : 0,
                         m.displayOrder ?? index
                     ]);
 
@@ -770,6 +780,66 @@ class ListingRepository {
         const [rows] = await db.execute(query, [buyerId]);
 
         return rows;
+    }
+
+    static async getEditableListingBase(listingId) {
+        const query = `
+            SELECT
+                pl.ListingID,
+                pl.SellerID,
+                pl.TierID,
+                pl.Title,
+                pl.Description,
+                pl.Price,
+                pl.Address,
+                pl.PropertyType,
+                pl.Latitude,
+                pl.Longitude,
+                pl.NumBedrooms,
+                pl.NumBathrooms,
+                pl.NumParkings,
+                pl.Status,
+                pl.CreatedDate,
+                pl.RejectionReason,
+                pl.AgencyID,
+
+                lt.Name AS TierName,
+                lt.Price AS TierPrice,
+                lt.Duration,
+                lt.Featured AS IsFeatured,
+
+                s.SellerID,
+                u.UserID,
+                u.FirstName,
+                u.Surname,
+                u.Email,
+                u.PhoneNumber,
+
+                agency.Name AS AgencyName,
+                agency.Description AS AgencyDescription,
+                agency.ContactInfo
+
+            FROM PropertyListing pl
+
+            INNER JOIN Seller s
+                ON pl.SellerID = s.SellerID
+
+            INNER JOIN User u
+                ON s.UserID = u.UserID
+
+            INNER JOIN ListingTier lt
+                ON pl.TierID = lt.TierID
+
+            LEFT JOIN Agency agency
+                ON pl.AgencyID = agency.AgencyID
+
+            WHERE pl.ListingID = ?
+            AND pl.IsDeleted = FALSE
+        `;
+
+        const [rows] = await db.execute(query, [listingId]);
+
+        return rows[0] || null;
     }
 }
 

@@ -4,12 +4,13 @@ class AdminRepository {
     static async getListingStatus(listingId) {
         const [rows] = await db.execute(
             `
-            SELECT 
-                ListingID, 
+            SELECT
+                ListingID,
                 Status,
                 IsDeleted
             FROM PropertyListing
             WHERE ListingID = ?
+            AND IsDeleted = FALSE
             `,
             [listingId]
         );
@@ -24,7 +25,11 @@ class AdminRepository {
                 Status = ?,
                 ApprovedBy = ?,
                 RejectionReason = ?,
-                ApprovedAt = CASE 
+                LastRejectedReason = CASE
+                    WHEN ? = 'Rejected' THEN ?
+                    ELSE LastRejectedReason
+                END,
+                ApprovedAt = CASE
                     WHEN ? = 'Approved' THEN NOW()
                     ELSE NULL
                 END
@@ -32,15 +37,15 @@ class AdminRepository {
             AND IsDeleted = FALSE
         `;
 
-        const [result] = await db.execute(query, [
+        await db.execute(query, [
             status,
             adminId,
             reason,
             status,
+            reason,
+            status,
             listingId
         ]);
-
-        return result.affectedRows;
     }
 
     static async getPendingListings() {
@@ -57,10 +62,11 @@ class AdminRepository {
                 pl.NumBedrooms,
                 pl.NumBathrooms,
                 pl.NumParkings,
+                pl.Status,
                 pl.CreatedDate,
-
-                lt.Name AS TierName,
-                lt.Featured AS IsFeatured,
+                pl.LastSubmittedAt,
+                pl.ResubmissionCount,
+                pl.LastRejectedReason,
 
                 s.SellerID,
                 u.FirstName,
@@ -68,9 +74,14 @@ class AdminRepository {
                 u.Email,
                 u.PhoneNumber,
 
+                lt.Name AS TierName,
+                lt.Featured AS IsFeatured,
+
+                agency.Name AS AgencyName,
+
                 m.Url AS PrimaryImage,
 
-                COALESCE(amenityData.Amenities, JSON_ARRAY()) AS Amenities
+                COALESCE(amenityData.AmenityCount, 0) AS AmenityCount
 
             FROM PropertyListing pl
 
@@ -83,30 +94,32 @@ class AdminRepository {
             INNER JOIN ListingTier lt
                 ON pl.TierID = lt.TierID
 
+            LEFT JOIN Agency agency
+                ON pl.AgencyID = agency.AgencyID
+
             LEFT JOIN Media m
                 ON pl.ListingID = m.ListingID
                 AND m.IsPrimary = TRUE
 
             LEFT JOIN (
                 SELECT
-                    pa.ListingID,
-                    JSON_ARRAYAGG(
-                        JSON_OBJECT(
-                            'AmenityID', a.AmenityID,
-                            'Name', a.Name
-                        )
-                    ) AS Amenities
-                FROM PropertyAmenity pa
-                INNER JOIN Amenity a
-                    ON pa.AmenityID = a.AmenityID
-                GROUP BY pa.ListingID
+                    ListingID,
+                    COUNT(*) AS AmenityCount
+                FROM PropertyAmenity
+                GROUP BY ListingID
             ) amenityData
                 ON pl.ListingID = amenityData.ListingID
 
             WHERE pl.Status = 'Pending'
             AND pl.IsDeleted = FALSE
 
-            ORDER BY pl.CreatedDate ASC
+            ORDER BY
+                CASE
+                    WHEN pl.ResubmissionCount > 0 THEN 0
+                    ELSE 1
+                END,
+                pl.LastSubmittedAt ASC,
+                pl.CreatedDate ASC
         `;
 
         const [rows] = await db.execute(query);
@@ -118,6 +131,8 @@ class AdminRepository {
         const query = `
             SELECT
                 pl.ListingID,
+                pl.SellerID,
+                pl.TierID,
                 pl.Title,
                 pl.Description,
                 pl.Price,
@@ -130,22 +145,20 @@ class AdminRepository {
                 pl.NumParkings,
                 pl.Status,
                 pl.CreatedDate,
-                pl.RejectionReason,
+                pl.LastSubmittedAt,
+                pl.ResubmissionCount,
+                pl.LastRejectedReason,
 
-                lt.TierID,
                 lt.Name AS TierName,
                 lt.Price AS TierPrice,
                 lt.Duration,
                 lt.Featured AS IsFeatured,
 
-                s.SellerID,
-                u.UserID,
                 u.FirstName,
                 u.Surname,
                 u.Email,
                 u.PhoneNumber,
 
-                agency.AgencyID,
                 agency.Name AS AgencyName,
                 agency.Description AS AgencyDescription,
                 agency.ContactInfo AS AgencyContactInfo
@@ -174,7 +187,8 @@ class AdminRepository {
     }
 
     static async getListingMedia(listingId) {
-        const query = `
+        const [rows] = await db.execute(
+            `
             SELECT
                 MediaID,
                 Url,
@@ -185,15 +199,16 @@ class AdminRepository {
             FROM Media
             WHERE ListingID = ?
             ORDER BY IsPrimary DESC, DisplayOrder ASC
-        `;
-
-        const [rows] = await db.execute(query, [listingId]);
+            `,
+            [listingId]
+        );
 
         return rows;
     }
 
     static async getListingAmenities(listingId) {
-        const query = `
+        const [rows] = await db.execute(
+            `
             SELECT
                 a.AmenityID,
                 a.Name,
@@ -202,10 +217,9 @@ class AdminRepository {
             INNER JOIN Amenity a
                 ON pa.AmenityID = a.AmenityID
             WHERE pa.ListingID = ?
-            ORDER BY a.Name ASC
-        `;
-
-        const [rows] = await db.execute(query, [listingId]);
+            `,
+            [listingId]
+        );
 
         return rows;
     }

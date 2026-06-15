@@ -152,6 +152,23 @@ export default function AdminListingReview() {
             <span className="admin-review-status">{listing.Status}</span>
           </div>
 
+          {listing.ResubmissionCount > 0 && (
+            <div className="admin-review-resubmission-box">
+              <h2>Resubmitted Listing</h2>
+              <p>
+                This listing was previously rejected and has been edited by the seller for
+                another review.
+              </p>
+
+              {listing.LastRejectedReason && (
+                <p>
+                  <strong>Previous rejection reason:</strong>{" "}
+                  {listing.LastRejectedReason}
+                </p>
+              )}
+            </div>
+          )}
+
           <div className="admin-review-layout">
             <main className="admin-review-main">
               <div className="admin-review-gallery">

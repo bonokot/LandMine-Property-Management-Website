@@ -1,13 +1,17 @@
 import AdminRepository from "../repositories/adminRepository.js";
 
 class AdminService {
+    static ensureAdmin(adminUser) {
+        if (!adminUser || adminUser.userType !== "Admin") {
+            throw new Error("Only admins can perform this action.");
+        }
+    }
+
     static async approveListing(listingId, adminUser) {
+        this.ensureAdmin(adminUser);
+
         if (!listingId || isNaN(listingId)) {
             throw new Error("Invalid listing ID.");
-        }
-
-        if (!adminUser || adminUser.userType !== "Admin") {
-            throw new Error("Admin access required.");
         }
 
         const listing = await AdminRepository.getListingStatus(listingId);
@@ -16,16 +20,12 @@ class AdminService {
             throw new Error("Listing not found.");
         }
 
-        if (listing.IsDeleted) {
-            throw new Error("Deleted listings cannot be approved.");
-        }
-
         if (listing.Status === "Approved") {
             throw new Error("Listing has already been approved.");
         }
 
-        if (listing.Status === "Rejected") {
-            throw new Error("Rejected listings cannot be approved directly.");
+        if (listing.Status !== "Pending") {
+            throw new Error("Only pending listings can be approved.");
         }
 
         return await AdminRepository.updateStatus(
@@ -36,12 +36,10 @@ class AdminService {
     }
 
     static async rejectListing(listingId, adminUser, reason) {
+        this.ensureAdmin(adminUser);
+
         if (!listingId || isNaN(listingId)) {
             throw new Error("Invalid listing ID.");
-        }
-
-        if (!adminUser || adminUser.userType !== "Admin") {
-            throw new Error("Admin access required.");
         }
 
         if (!reason || !reason.trim()) {
@@ -54,16 +52,8 @@ class AdminService {
             throw new Error("Listing not found.");
         }
 
-        if (listing.IsDeleted) {
-            throw new Error("Deleted listings cannot be rejected.");
-        }
-
-        if (listing.Status === "Approved") {
-            throw new Error("Approved listings cannot be rejected directly.");
-        }
-
-        if (listing.Status === "Rejected") {
-            throw new Error("Listing has already been rejected.");
+        if (listing.Status !== "Pending") {
+            throw new Error("Only pending listings can be rejected.");
         }
 
         return await AdminRepository.updateStatus(
@@ -75,26 +65,22 @@ class AdminService {
     }
 
     static async getPendingListings(adminUser) {
-        if (!adminUser || adminUser.userType !== "Admin") {
-            throw new Error("Admin access required.");
-        }
+        this.ensureAdmin(adminUser);
 
         return await AdminRepository.getPendingListings();
     }
 
     static async getListingReviewDetails(listingId, adminUser) {
+        this.ensureAdmin(adminUser);
+
         if (!listingId || isNaN(listingId)) {
             throw new Error("Invalid listing ID.");
-        }
-
-        if (!adminUser || adminUser.userType !== "Admin") {
-            throw new Error("Admin access required.");
         }
 
         const listing = await AdminRepository.getListingReviewDetails(listingId);
 
         if (!listing) {
-            throw new Error("Listing not found.");
+            throw new Error("Listing could not be found.");
         }
 
         const [media, amenities] = await Promise.all([

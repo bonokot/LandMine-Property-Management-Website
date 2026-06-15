@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { FiArrowLeft, FiMapPin, FiMail, FiPhone, FiHome } from "react-icons/fi";
 import { MdBed, MdBathtub, MdDirectionsCar } from "react-icons/md";
 
@@ -9,9 +9,9 @@ import { getListingById } from "../api/listingApi";
 import { formatRand } from "../utilities/formatCurrency";
 import PropertyMap from "../components/maps/PropertyMap";
 import { getImageUrl } from "../utilities/getImageUrl";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { getSaveStatus, saveProperty, unsaveProperty } from "../api/listingApi";
 import { useAuth } from "../context/AuthContext";
+import { sendInquiry } from "../api/inquiryApi";
 
 import "../styles/property-details.css";
 
@@ -57,6 +57,46 @@ export default function PropertyDetails() {
   });
 
   const isSaved = saveStatus?.saved;
+
+  const [inquiryMessage, setInquiryMessage] = useState("");
+  const [inquiryError, setInquiryError] = useState("");
+  const [inquirySuccess, setInquirySuccess] = useState("");
+
+  const inquiryMutation = useMutation({
+    mutationFn: () => sendInquiry(id, inquiryMessage),
+    onSuccess: () => {
+      setInquirySuccess("Inquiry sent successfully.");
+      setInquiryError("");
+      setInquiryMessage("");
+    },
+    onError: (err) => {
+      setInquiryError(
+        err.response?.data?.error ||
+          err.response?.data?.message ||
+          "Could not send inquiry."
+      );
+      setInquirySuccess("");
+    },
+  });
+
+  const handleInquirySubmit = (event) => {
+    event.preventDefault();
+
+    setInquiryError("");
+    setInquirySuccess("");
+
+    if (!inquiryMessage.trim()) {
+      setInquiryError("Please enter a message.");
+      return;
+    }
+
+    if (inquiryMessage.trim().length < 10) {
+      setInquiryError("Your message must be at least 10 characters long.");
+      return;
+    }
+
+    inquiryMutation.mutate();
+  };
 
   if (isLoading) {
     return (
@@ -297,9 +337,51 @@ export default function PropertyDetails() {
                   </div>
                 )}
 
-                <button type="button" className="contact-primary-btn">
-                  Send Enquiry
-                </button>
+                <div className="inquiry-box">
+                  <h3>Send Inquiry</h3>
+
+                  {isBuyer ? (
+                    <>
+                      <p>
+                        Send a message to the seller about this property. They will be able
+                        to view your inquiry from their dashboard.
+                      </p>
+
+                      {inquiryError && (
+                        <div className="inquiry-alert inquiry-alert-error">
+                          {inquiryError}
+                        </div>
+                      )}
+
+                      {inquirySuccess && (
+                        <div className="inquiry-alert inquiry-alert-success">
+                          {inquirySuccess}
+                        </div>
+                      )}
+
+                      <form onSubmit={handleInquirySubmit}>
+                        <textarea
+                          value={inquiryMessage}
+                          onChange={(event) => setInquiryMessage(event.target.value)}
+                          placeholder="Example: Hi, I am interested in this property. Is it still available for viewing?"
+                          rows="5"
+                        />
+
+                        <button
+                          type="submit"
+                          className="contact-primary-btn"
+                          disabled={inquiryMutation.isPending}
+                        >
+                          {inquiryMutation.isPending ? "Sending..." : "Send Inquiry"}
+                        </button>
+                      </form>
+                    </>
+                  ) : (
+                    <p className="buyer-only-message">
+                      Log in as a buyer to send an inquiry about this property.
+                    </p>
+                  )}
+                </div>
               </div>
             </aside>
           </div>

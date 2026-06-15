@@ -12,9 +12,10 @@ router.get("/listings/:id/save-status", authMiddleware, ListingController.getSav
 router.post("/listings/:id/save", authMiddleware, ListingController.saveProperty);
 router.delete("/listings/:id/save", authMiddleware, ListingController.unsaveProperty);
 router.get('/seller/my-listings', authMiddleware, ListingController.getSellerListings);
+router.get('/seller/listings/:id/edit', authMiddleware, ListingController.getEditableListing);
 router.get('/listings', ListingController.getListings);
 router.get('/listings/:id', ListingController.getListing);
-router.put('/updateListing/:id', authMiddleware, ListingController.updateListing);
+router.put('/updateListing/:id', authMiddleware, uploadListingMedia, ListingController.updateListing);
 router.get('/agencies', authMiddleware, ListingController.getAllAgencies);
 router.post('/listing-representation', authMiddleware, ListingController.selectListingRepresentation);
 

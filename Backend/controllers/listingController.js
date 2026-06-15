@@ -76,41 +76,52 @@ export default class ListingController {
         }
     }
 
-    static async updateListing(req, res) {
+    static async getEditableListing(req, res) {
         try {
-            const media = (req.files || []).map(
-                (file, index) => ({
+            const listingId = Number(req.params.id);
 
-                    url: `/${
-                        file.path.replace(/\\/g, '/')
-                    }`,
-
-                    type: 'Image',
-
-                    isPrimary: index === 0,
-
-                    displayOrder: index
-                })
+            const listing = await ListingService.getEditableListing(
+                listingId,
+                req.user
             );
 
+            res.json(listing);
+        } catch (err) {
+            res.status(400).json({
+                error: err.message
+            });
+        }
+    }
+
+    static async updateListing(req, res) {
+        try {
+            const media = (req.files || []).map((file, index) => ({
+                url: `/uploads/listings/${file.filename}`,
+                type: "Image",
+                isPrimary: index === 0,
+                displayOrder: index
+            }));
+
             const payload = {
-                ...req.body,
-                Media: media
+                ...req.body
             };
+
+            if (media.length > 0) {
+                payload.Media = media;
+            }
 
             const listingId = Number(req.params.id);
 
-           await ListingService.updateListing(
+            await ListingService.updateListing(
                 listingId,
                 req.user,
                 payload
             );
 
             res.json({
-                message: "Listing updated successfully"
+                message: "Listing updated successfully and sent back for admin review."
             });
         } catch (err) {
-            //clean up uploaded files in case of failure
             await cleanupUploadedFiles(req.files);
 
             res.status(400).json({

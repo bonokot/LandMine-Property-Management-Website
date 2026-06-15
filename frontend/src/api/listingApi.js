@@ -179,3 +179,32 @@ export const getSaveStatus = async (listingId) => {
 
   return response.data;
 };
+
+export const updateListing = async (listingId, formData) => {
+  const token = localStorage.getItem("landmine_token");
+
+  const response = await api.put(
+    `/listings/updateListing/${listingId}`,
+    formData,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "multipart/form-data",
+      },
+    }
+  );
+
+  return response.data;
+};
+
+export const getEditableListingById = async (listingId) => {
+  const token = localStorage.getItem("landmine_token");
+
+  const response = await api.get(`/listings/seller/listings/${listingId}/edit`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  return response.data;
+};

@@ -563,3 +563,26 @@
     height: 280px;
   }
 }
+
+.admin-review-resubmission-box {
+  background-color: #e8f0ff;
+  border: 1px solid #b8cff8;
+  border-radius: var(--radius-xl);
+  padding: 1.2rem;
+  margin-bottom: 1.5rem;
+}
+
+.admin-review-resubmission-box h2 {
+  color: #1f4f99;
+  margin: 0 0 0.5rem;
+}
+
+.admin-review-resubmission-box p {
+  color: #264a78;
+  line-height: 1.6;
+  margin: 0.4rem 0 0;
+}
+
+.admin-review-resubmission-box strong {
+  color: #1f4f99;
+}

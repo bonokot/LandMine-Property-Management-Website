@@ -1092,3 +1092,17 @@ CREATE TABLE Inquiry (
         ON DELETE CASCADE
         ON UPDATE CASCADE
 );
+
+<!-- Added columns to track listing resubmission -->
+SET SQL_SAFE_UPDATES = 0;
+
+ALTER TABLE PropertyListing
+ADD COLUMN ResubmissionCount INT NOT NULL DEFAULT 0 AFTER RejectionReason,
+ADD COLUMN LastSubmittedAt DATETIME NULL AFTER ResubmissionCount,
+ADD COLUMN LastRejectedReason TEXT NULL AFTER LastSubmittedAt;
+
+UPDATE PropertyListing
+SET LastSubmittedAt = CreatedDate
+WHERE LastSubmittedAt IS NULL;
+
+SET SQL_SAFE_UPDATES = 1;

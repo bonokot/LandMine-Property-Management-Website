@@ -25,6 +25,52 @@
   margin: 0;
 }
 
+.buyer-dashboard-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  flex-shrink: 0;
+}
+
+.buyer-notification-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background-color: var(--color-white);
+  border: 1px solid var(--color-light-border);
+  color: var(--color-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  box-shadow: var(--shadow-sm);
+  font-size: 1.25rem;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.buyer-notification-btn:hover {
+  background-color: var(--color-surface);
+  transform: translateY(-1px);
+}
+
+.buyer-notification-count {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background-color: #b00020;
+  color: white;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 900;
+  border: 2px solid var(--color-background);
+}
+
 .browse-listings-btn {
   background-color: var(--color-primary);
   color: var(--color-white);
@@ -39,14 +85,19 @@
   background-color: #4a3f34;
 }
 
+.buyer-dashboard-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(180px, 260px));
+  gap: 1.1rem;
+  margin-bottom: 2rem;
+}
+
 .buyer-dashboard-stat {
   background-color: var(--color-white);
   border: 1px solid var(--color-light-border);
   border-radius: var(--radius-xl);
   padding: 1.4rem;
   box-shadow: var(--shadow-sm);
-  width: 220px;
-  margin-bottom: 2rem;
 }
 
 .buyer-dashboard-stat span {
@@ -62,6 +113,29 @@
   line-height: 1;
 }
 
+.buyer-dashboard-section {
+  background-color: var(--color-white);
+  border: 1px solid var(--color-light-border);
+  border-radius: var(--radius-xl);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 1.5rem;
+}
+
+.buyer-section-header {
+  margin-bottom: 1.5rem;
+}
+
+.buyer-section-header h2 {
+  color: var(--color-primary);
+  margin: 0 0 0.4rem;
+}
+
+.buyer-section-header p {
+  color: var(--color-gray);
+  margin: 0;
+}
+
 .saved-properties-grid {
   display: grid;
   gap: 1.2rem;
@@ -71,11 +145,10 @@
   display: grid;
   grid-template-columns: 260px 1fr;
   gap: 1.2rem;
-  background-color: var(--color-white);
+  background-color: var(--color-surface);
   border: 1px solid var(--color-light-border);
   border-radius: var(--radius-xl);
   overflow: hidden;
-  box-shadow: var(--shadow-sm);
 }
 
 .saved-property-image {
@@ -140,7 +213,7 @@
 }
 
 .saved-property-meta span {
-  background-color: var(--color-surface);
+  background-color: var(--color-white);
   border: 1px solid var(--color-light-border);
   border-radius: 999px;
   padding: 0.45rem 0.7rem;
@@ -153,116 +226,6 @@
   color: var(--color-gray);
   font-size: 0.9rem;
   margin: 0 0 1rem;
-}
-
-.view-saved-property-btn {
-  display: inline-flex;
-  background-color: var(--color-primary);
-  color: var(--color-white);
-  border-radius: var(--radius-md);
-  padding: 0.75rem 1rem;
-  font-weight: 900;
-}
-
-.view-saved-property-btn:hover {
-  background-color: #4a3f34;
-}
-
-.buyer-dashboard-message {
-  background-color: var(--color-white);
-  border: 1px solid var(--color-light-border);
-  border-radius: var(--radius-xl);
-  padding: 2.5rem;
-  text-align: center;
-  box-shadow: var(--shadow-sm);
-}
-
-.buyer-dashboard-message h2 {
-  color: var(--color-primary);
-  margin: 0 0 0.6rem;
-}
-
-.buyer-dashboard-message p {
-  color: var(--color-gray);
-}
-
-.buyer-dashboard-message a {
-  display: inline-flex;
-  background-color: var(--color-primary);
-  color: var(--color-white);
-  border-radius: var(--radius-md);
-  padding: 0.85rem 1rem;
-  font-weight: 900;
-  margin-top: 0.8rem;
-}
-
-.buyer-dashboard-message.error h2,
-.buyer-dashboard-message.error p {
-  color: #b00020;
-}
-
-.saved-property-skeleton {
-  height: 240px;
-  border-radius: var(--radius-xl);
-  background: linear-gradient(90deg, #f2efeb, #ffffff, #f2efeb);
-  background-size: 200% 100%;
-  animation: saved-property-loading 1.2s infinite;
-}
-
-@keyframes saved-property-loading {
-  from {
-    background-position: 200% 0;
-  }
-
-  to {
-    background-position: -200% 0;
-  }
-}
-
-@media (max-width: 900px) {
-  .buyer-dashboard-header {
-    flex-direction: column;
-  }
-
-  .buyer-dashboard-stat {
-    width: 100%;
-  }
-
-  .saved-property-card {
-    grid-template-columns: 1fr;
-  }
-
-  .saved-property-image {
-    height: 260px;
-  }
-
-  .saved-property-body {
-    padding: 1.2rem;
-  }
-}
-
-@media (max-width: 560px) {
-  .buyer-dashboard-page {
-    padding-top: 7rem;
-  }
-
-  .browse-listings-btn {
-    width: 100%;
-    text-align: center;
-  }
-
-  .saved-property-title-row {
-    flex-direction: column;
-  }
-
-  .saved-property-title-row strong {
-    white-space: normal;
-  }
-
-  .view-saved-property-btn {
-    width: 100%;
-    justify-content: center;
-  }
 }
 
 .saved-property-actions {
@@ -307,4 +270,122 @@
 .remove-saved-btn:disabled {
   opacity: 0.7;
   cursor: not-allowed;
+}
+
+.buyer-dashboard-message {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-light-border);
+  border-radius: var(--radius-xl);
+  padding: 2.5rem;
+  text-align: center;
+}
+
+.buyer-dashboard-message h2 {
+  color: var(--color-primary);
+  margin: 0 0 0.6rem;
+}
+
+.buyer-dashboard-message p {
+  color: var(--color-gray);
+}
+
+.buyer-dashboard-message a {
+  display: inline-flex;
+  background-color: var(--color-primary);
+  color: var(--color-white);
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1rem;
+  font-weight: 900;
+  margin-top: 0.8rem;
+}
+
+.buyer-dashboard-message.error h2,
+.buyer-dashboard-message.error p {
+  color: #b00020;
+}
+
+.saved-property-skeleton {
+  height: 240px;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(90deg, #f2efeb, #ffffff, #f2efeb);
+  background-size: 200% 100%;
+  animation: buyer-dashboard-loading 1.2s infinite;
+}
+
+@keyframes buyer-dashboard-loading {
+  from {
+    background-position: 200% 0;
+  }
+
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (max-width: 950px) {
+  .buyer-dashboard-header {
+    flex-direction: column;
+  }
+
+  .buyer-dashboard-header-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .buyer-dashboard-stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .saved-property-card {
+    grid-template-columns: 1fr;
+  }
+
+  .saved-property-image {
+    height: 260px;
+  }
+
+  .saved-property-body {
+    padding: 1.2rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .buyer-dashboard-page {
+    padding-top: 7rem;
+  }
+
+  .buyer-dashboard-header-actions {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    align-items: center;
+  }
+
+  .buyer-dashboard-stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .browse-listings-btn {
+    width: 100%;
+    text-align: center;
+  }
+
+  .saved-property-title-row {
+    flex-direction: column;
+  }
+
+  .saved-property-title-row strong {
+    white-space: normal;
+  }
+
+  .saved-property-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .view-saved-property-btn,
+  .remove-saved-btn {
+    width: 100%;
+    justify-content: center;
+    margin-left: 0;
+  }
 }

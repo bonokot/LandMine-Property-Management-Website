@@ -25,6 +25,52 @@
   margin: 0;
 }
 
+.seller-dashboard-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  flex-shrink: 0;
+}
+
+.seller-notification-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background-color: var(--color-white);
+  border: 1px solid var(--color-light-border);
+  color: var(--color-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  box-shadow: var(--shadow-sm);
+  font-size: 1.25rem;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.seller-notification-btn:hover {
+  background-color: var(--color-surface);
+  transform: translateY(-1px);
+}
+
+.notification-count {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background-color: #b00020;
+  color: white;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 900;
+  border: 2px solid var(--color-background);
+}
+
 .dashboard-primary-btn {
   background-color: var(--color-primary);
   color: var(--color-white);
@@ -230,6 +276,37 @@
   background-color: #4a3f34;
 }
 
+.seller-listing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  align-items: center;
+  margin-top: 1rem;
+}
+
+.seller-listing-actions a,
+.edit-listing-btn {
+  display: inline-flex;
+  background-color: var(--color-primary);
+  color: var(--color-white);
+  border-radius: var(--radius-md);
+  padding: 0.75rem 1rem;
+  font-weight: 900;
+}
+
+.seller-listing-actions a:hover,
+.edit-listing-btn:hover {
+  background-color: #4a3f34;
+}
+
+.edit-listing-btn {
+  background-color: var(--color-secondary);
+}
+
+.edit-listing-btn:hover {
+  background-color: var(--color-primary);
+}
+
 .disabled-action {
   color: var(--color-gray);
   font-weight: 700;
@@ -291,6 +368,11 @@
     flex-direction: column;
   }
 
+  .seller-dashboard-header-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
   .dashboard-stats-grid {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -317,6 +399,12 @@
     grid-template-columns: 1fr;
   }
 
+  .seller-dashboard-header-actions {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    align-items: center;
+  }
+
   .dashboard-primary-btn {
     width: 100%;
     text-align: center;
@@ -324,5 +412,9 @@
 
   .seller-listing-title-row {
     flex-direction: column;
+  }
+
+  .seller-listing-title-row p {
+    white-space: normal;
   }
 }

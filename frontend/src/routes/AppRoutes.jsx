@@ -11,6 +11,8 @@ import AdminDashboard from "../pages/AdminDashboard";
 import AdminListingReview from "../pages/AdminListingReview";
 import ListingRepresentation from "../pages/ListingRepresentation";
 import BuyerDashboard from "../pages/BuyerDashboard";
+import SellerInquiries from "../pages/SellerInquiries";
+import EditListing from "../pages/EditListing";
 
 function PlaceholderPage({ title }) {
   return (
@@ -79,6 +81,22 @@ export default function AppRoutes() {
         element={
           <ProtectedRoute allowedRoles={["Buyer"]}>
             <BuyerDashboard />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/seller/inquiries"
+        element={
+          <ProtectedRoute allowedRoles={["Seller"]}>
+            <SellerInquiries />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/seller/listings/:id/edit"
+        element={
+          <ProtectedRoute allowedRoles={["Seller"]}>
+            <EditListing />
           </ProtectedRoute>
         }
       />

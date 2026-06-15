@@ -3,7 +3,10 @@ import AdminService from "../services/adminService.js";
 export default class AdminController {
     static async approveListing(req, res) {
         try {
-            await AdminService.approveListing(Number(req.params.id), req.user);
+            await AdminService.approveListing(
+                Number(req.params.id),
+                req.user
+            );
 
             res.json({
                 message: "Listing successfully approved by admin."
@@ -41,7 +44,7 @@ export default class AdminController {
 
             res.json(listings);
         } catch (err) {
-            res.status(500).json({
+            res.status(403).json({
                 error: err.message
             });
         }
@@ -56,7 +59,7 @@ export default class AdminController {
 
             res.json(listing);
         } catch (err) {
-            res.status(404).json({
+            res.status(400).json({
                 error: err.message
             });
         }

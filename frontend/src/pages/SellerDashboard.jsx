@@ -1,9 +1,11 @@
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import { FiBell } from "react-icons/fi";
 
 import MainLayout from "../layouts/MainLayout";
 import { useAuth } from "../context/AuthContext";
 import { getMySellerListings } from "../api/listingApi";
+import { getSellerInquiries } from "../api/inquiryApi";
 import { formatRand } from "../utilities/formatCurrency";
 import { getImageUrl } from "../utilities/getImageUrl";
 
@@ -28,15 +30,27 @@ export default function SellerDashboard() {
     queryFn: getMySellerListings,
   });
 
+  const { data: inquiries = [] } = useQuery({
+    queryKey: ["seller-inquiries"],
+    queryFn: getSellerInquiries,
+  });
+
   const totalListings = listings.length;
+
   const pendingListings = listings.filter(
     (listing) => listing.Status === "Pending"
   ).length;
+
   const approvedListings = listings.filter(
     (listing) => listing.Status === "Approved"
   ).length;
+
   const rejectedListings = listings.filter(
     (listing) => listing.Status === "Rejected"
+  ).length;
+
+  const newInquiryCount = inquiries.filter(
+    (inquiry) => inquiry.Status === "New"
   ).length;
 
   return (
@@ -46,18 +60,39 @@ export default function SellerDashboard() {
           <div className="seller-dashboard-header">
             <div>
               <p className="section-label">Seller Dashboard</p>
+
               <h1>
-                Welcome, {authUser?.FirstName || authUser?.firstName || "Seller"}
+                Welcome,{" "}
+                {authUser?.FirstName || authUser?.firstName || "Seller"}
               </h1>
+
               <p>
-                Manage your submitted property listings and track whether each
-                one is pending, approved, or rejected.
+                Manage your submitted property listings and track their approval
+                status.
               </p>
             </div>
 
-            <Link to="/seller/listings/representation" className="dashboard-primary-btn">
-              Upload New Listing
-            </Link>
+            <div className="seller-dashboard-header-actions">
+              <Link
+                to="/seller/inquiries"
+                className="seller-notification-btn"
+                aria-label="View buyer inquiries"
+              >
+                <FiBell />
+                {newInquiryCount > 0 && (
+                  <span className="notification-count">
+                    {newInquiryCount}
+                  </span>
+                )}
+              </Link>
+
+              <Link
+                to="/seller/listings/representation"
+                className="dashboard-primary-btn"
+              >
+                Upload New Listing
+              </Link>
+            </div>
           </div>
 
           <div className="dashboard-stats-grid">
@@ -85,7 +120,7 @@ export default function SellerDashboard() {
           <div className="seller-listings-section">
             <div className="seller-listings-header">
               <h2>My Listings</h2>
-              <p>Only approved listings are visible to buyers.</p>
+              <p>Listings are only visible publicly once approved by admin.</p>
             </div>
 
             {isLoading && (
@@ -110,7 +145,10 @@ export default function SellerDashboard() {
                   Upload your first property listing and submit it for admin
                   approval.
                 </p>
-                <Link to="/seller/listings/representation">Create Listing</Link>
+
+                <Link to="/seller/listings/representation">
+                  Create Listing
+                </Link>
               </div>
             )}
 
@@ -167,17 +205,28 @@ export default function SellerDashboard() {
                           )}
 
                         <div className="seller-listing-actions">
-                          {listing.Status === "Approved" ? (
+                          {listing.Status === "Approved" && (
                             <Link to={`/listings/${listing.ListingID}`}>
                               View Public Page
                             </Link>
-                          ) : (
+                          )}
+
+                          {(listing.Status === "Rejected" || listing.Status === "Pending") && (
+                            <Link
+                              to={`/seller/listings/${listing.ListingID}/edit`}
+                              className="edit-listing-btn"
+                            >
+                              Edit Listing
+                            </Link>
+                          )}
+
+                          {listing.Status === "Pending" && (
                             <span className="disabled-action">
                               Awaiting admin approval
                             </span>
                           )}
                         </div>
-                      </div>
+                                              </div>
                     </article>
                   );
                 })}

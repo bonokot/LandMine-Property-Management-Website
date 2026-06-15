@@ -137,7 +137,15 @@ export default function AdminDashboard() {
                   <article key={listing.ListingID} className="admin-listing-card">
                     <div className="admin-listing-image">
                       <img src={imageUrl} alt={listing.Title} />
-                      <span>Pending</span>
+                      <span
+                        className={
+                          listing.ResubmissionCount > 0
+                            ? "admin-status-badge resubmitted"
+                            : "admin-status-badge"
+                        }
+                      >
+                        {listing.ResubmissionCount > 0 ? "Resubmitted" : "Pending"}
+                      </span>
                     </div>
 
                     <div className="admin-listing-body">
@@ -161,6 +169,21 @@ export default function AdminDashboard() {
                         <span>{listing.NumParkings} Parking</span>
                         <span>Tier: {listing.TierName}</span>
                       </div>
+
+                      {listing.ResubmissionCount > 0 && (
+                        <div className="admin-resubmission-box">
+                          <strong>Resubmitted listing</strong>
+                          <p>
+                            This listing was previously rejected and has been edited by the seller.
+                          </p>
+
+                          {listing.LastRejectedReason && (
+                            <p>
+                              <strong>Previous reason:</strong> {listing.LastRejectedReason}
+                            </p>
+                          )}
+                        </div>
+                      )}
 
                       <div className="admin-seller-box">
                         <h3>Seller</h3>
