@@ -3,12 +3,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 
 import MainLayout from "../layouts/MainLayout";
-import {
-  approveListing,
-  getPendingListings,
-  rejectListing,
-} from "../api/adminApi";
+import {approveListing, getPendingListings, rejectListing,} from "../api/adminApi";
 import { formatRand } from "../utilities/formatCurrency";
+import { getImageUrl } from "../utilities/getImageUrl";
 
 import "../styles/admin-dashboard.css";
 
@@ -130,9 +127,7 @@ export default function AdminDashboard() {
           {!isLoading && !isError && listings.length > 0 && (
             <div className="admin-listings-grid">
               {listings.map((listing) => {
-                const imageUrl =
-                  listing.PrimaryImage ||
-                  "https://images.unsplash.com/photo-1560518883-ce09059eeffa";
+                const imageUrl = getImageUrl(listing.PrimaryImage);
 
                 const sellerName = `${listing.FirstName || ""} ${
                   listing.Surname || ""

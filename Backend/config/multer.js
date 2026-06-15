@@ -1,26 +1,24 @@
-import multer from 'multer';
-import path from 'path';
-import fs from 'fs';
+import multer from "multer";
+import path from "path";
+import fs from "fs";
 
-const uploadPath = 'src/uploads/listings';
+const uploadPath = path.join(process.cwd(), "uploads", "listings");
 
-//ensure upload directory exists
+// Ensure upload directory exists
 if (!fs.existsSync(uploadPath)) {
     fs.mkdirSync(uploadPath, { recursive: true });
 }
 
-//generate safer unique filenames
+// Generate safer unique filenames
 const generateFilename = (originalname) => {
-    const extension = path.extname(originalname);
+    const extension = path.extname(originalname).toLowerCase();
 
-    return `listing-${
-        Date.now()
-    }-${
-        Math.round(Math.random() * 1e9)
-    }${extension}`;
+    return `listing-${Date.now()}-${Math.round(
+        Math.random() * 1e9
+    )}${extension}`;
 };
 
-//configure how files are stored
+// Configure how files are stored
 const storage = multer.diskStorage({
     destination: (req, file, cb) => {
         cb(null, uploadPath);
@@ -31,17 +29,18 @@ const storage = multer.diskStorage({
     }
 });
 
-//declare the allowed file extensions (file types)
+// Allowed image types
 const allowedMimeTypes = [
-    'image/jpeg',
-    'image/png',
-    'image/webp'
+    "image/jpeg",
+    "image/png",
+    "image/webp"
 ];
 
 const fileFilter = (req, file, cb) => {
     if (!allowedMimeTypes.includes(file.mimetype)) {
-
-        return cb(new Error('Only JPG, PNG, and WEBP images are allowed.'));
+        return cb(
+            new Error("Only JPG, PNG, and WEBP images are allowed.")
+        );
     }
 
     cb(null, true);
@@ -51,7 +50,7 @@ const multerConfig = multer({
     storage,
     fileFilter,
     limits: {
-        fileSize: 5 * 1024 * 1024, //5MB
+        fileSize: 5 * 1024 * 1024,
         files: 10
     }
 });

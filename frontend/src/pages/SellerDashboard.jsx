@@ -5,6 +5,7 @@ import MainLayout from "../layouts/MainLayout";
 import { useAuth } from "../context/AuthContext";
 import { getMySellerListings } from "../api/listingApi";
 import { formatRand } from "../utilities/formatCurrency";
+import { getImageUrl } from "../utilities/getImageUrl";
 
 import "../styles/seller-dashboard.css";
 
@@ -54,7 +55,7 @@ export default function SellerDashboard() {
               </p>
             </div>
 
-            <Link to="/seller/listings/create" className="dashboard-primary-btn">
+            <Link to="/seller/listings/representation" className="dashboard-primary-btn">
               Upload New Listing
             </Link>
           </div>
@@ -109,16 +110,14 @@ export default function SellerDashboard() {
                   Upload your first property listing and submit it for admin
                   approval.
                 </p>
-                <Link to="/seller/listings/create">Create Listing</Link>
+                <Link to="/seller/listings/representation">Create Listing</Link>
               </div>
             )}
 
             {!isLoading && !isError && listings.length > 0 && (
               <div className="seller-listings-grid">
                 {listings.map((listing) => {
-                  const imageUrl =
-                    listing.PrimaryImage ||
-                    "https://images.unsplash.com/photo-1560518883-ce09059eeffa";
+                  const imageUrl = getImageUrl(listing.PrimaryImage);
 
                   return (
                     <article
@@ -174,7 +173,7 @@ export default function SellerDashboard() {
                             </Link>
                           ) : (
                             <span className="disabled-action">
-                              Awaiting public visibility
+                              Awaiting admin approval
                             </span>
                           )}
                         </div>

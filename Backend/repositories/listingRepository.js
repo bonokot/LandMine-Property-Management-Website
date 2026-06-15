@@ -618,6 +618,159 @@ class ListingRepository {
 
         return rows;
     }
+
+    static async getAllAgencies() {
+        const query = `
+            SELECT
+                AgencyID,
+                Name,
+                Description,
+                ContactInfo
+            FROM Agency
+            ORDER BY Name ASC
+        `;
+
+        const [rows] = await db.execute(query);
+
+        return rows;
+    }
+
+    static async linkSellerToAgency(sellerId, agencyId) {
+        const query = `
+            INSERT IGNORE INTO SellerAgency
+            (SellerID, AgencyID)
+            VALUES (?, ?)
+        `;
+
+        await db.execute(query, [sellerId, agencyId]);
+    }
+
+    static async getAgencyById(agencyId) {
+        const query = `
+            SELECT
+                AgencyID,
+                Name,
+                Description,
+                ContactInfo
+            FROM Agency
+            WHERE AgencyID = ?
+        `;
+
+        const [rows] = await db.execute(query, [agencyId]);
+
+        return rows[0] || null;
+    }
+
+    static async getBuyerByUserId(userId) {
+        const [rows] = await db.execute(
+            `
+            SELECT BuyerID
+            FROM Buyer
+            WHERE UserID = ?
+            `,
+            [userId]
+        );
+
+        return rows[0] || null;
+    }
+
+    static async getApprovedListingById(listingId) {
+        const [rows] = await db.execute(
+            `
+            SELECT ListingID
+            FROM PropertyListing
+            WHERE ListingID = ?
+            AND Status = 'Approved'
+            AND IsDeleted = FALSE
+            `,
+            [listingId]
+        );
+
+        return rows[0] || null;
+    }
+
+    static async saveProperty(buyerId, listingId) {
+        await db.execute(
+            `
+            INSERT IGNORE INTO SavedProperty
+            (BuyerID, ListingID, DateSaved)
+            VALUES (?, ?, NOW())
+            `,
+            [buyerId, listingId]
+        );
+    }
+
+    static async unsaveProperty(buyerId, listingId) {
+        const [result] = await db.execute(
+            `
+            DELETE FROM SavedProperty
+            WHERE BuyerID = ?
+            AND ListingID = ?
+            `,
+            [buyerId, listingId]
+        );
+
+        return result.affectedRows;
+    }
+
+    static async isPropertySaved(buyerId, listingId) {
+        const [rows] = await db.execute(
+            `
+            SELECT BuyerID, ListingID
+            FROM SavedProperty
+            WHERE BuyerID = ?
+            AND ListingID = ?
+            `,
+            [buyerId, listingId]
+        );
+
+        return rows.length > 0;
+    }
+
+    static async getSavedPropertiesByBuyerId(buyerId) {
+        const query = `
+            SELECT 
+                pl.ListingID,
+                pl.Title,
+                pl.Description,
+                pl.Price,
+                pl.Address,
+                pl.PropertyType,
+                pl.NumBedrooms,
+                pl.NumBathrooms,
+                pl.NumParkings,
+                pl.CreatedDate,
+
+                sp.DateSaved,
+
+                lt.Name AS TierName,
+                lt.Featured AS IsFeatured,
+
+                m.Url AS PrimaryImage
+
+            FROM SavedProperty sp
+
+            INNER JOIN PropertyListing pl
+                ON sp.ListingID = pl.ListingID
+
+            INNER JOIN ListingTier lt
+                ON pl.TierID = lt.TierID
+
+            LEFT JOIN Media m
+                ON pl.ListingID = m.ListingID
+                AND m.IsPrimary = TRUE
+
+            WHERE sp.BuyerID = ?
+            AND pl.Status = 'Approved'
+            AND pl.IsDeleted = FALSE
+
+            ORDER BY sp.DateSaved DESC
+        `;
+
+        const [rows] = await db.execute(query, [buyerId]);
+
+        return rows;
+    }
 }
 
 export default ListingRepository;

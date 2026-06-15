@@ -2,6 +2,10 @@ import { Link } from "react-router-dom";
 import { FiMapPin, FiHome } from "react-icons/fi";
 import { MdBed, MdBathtub, MdDirectionsCar } from "react-icons/md";
 import { formatRand } from "../../utilities/formatCurrency";
+import { getImageUrl } from "../../utilities/getImageUrl";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useAuth } from "../../context/AuthContext";
+import { getSaveStatus, saveProperty, unsaveProperty } from "../../api/listingApi";
 import "../../styles/property-card.css";
 
 export default function PropertyCard({ listing }) {
@@ -40,14 +44,40 @@ export default function PropertyCard({ listing }) {
     listing.featured === 1 ||
     tierName.toLowerCase() === "premium";
 
-  const imageUrl =
-    listing.PrimaryImage ||
-    listing.primaryImage ||
-    listing.Url ||
-    listing.url ||
-    listing.ImageUrl ||
-    listing.imageUrl ||
-    "https://images.unsplash.com/photo-1560518883-ce09059eeffa";
+  const imageUrl = getImageUrl(listing.PrimaryImage);
+
+  const queryClient = useQueryClient();
+  const { authUser, isLoggedIn } = useAuth();
+
+  const userType = authUser?.UserType || authUser?.userType;
+  const isBuyer = isLoggedIn && userType === "Buyer";
+
+  //const listingId = listing.ListingID || listing.listingId;
+
+  const { data: saveStatus } = useQuery({
+    queryKey: ["save-status", listingId],
+    queryFn: () => getSaveStatus(listingId),
+    enabled: Boolean(listingId) && isBuyer,
+  });
+
+  const saveMutation = useMutation({
+    mutationFn: () => saveProperty(listingId),
+    onSuccess: () => {
+      queryClient.invalidateQueries(["save-status", listingId]);
+      queryClient.invalidateQueries(["buyer-saved-properties"]);
+    },
+  });
+
+  const unsaveMutation = useMutation({
+    mutationFn: () => unsaveProperty(listingId),
+    onSuccess: () => {
+      queryClient.invalidateQueries(["save-status", listingId]);
+      queryClient.invalidateQueries(["buyer-saved-properties"]);
+    },
+  });
+
+  const isSaved = saveStatus?.saved;
+  const isSaveLoading = saveMutation.isPending || unsaveMutation.isPending;
 
   return (
     <article className="property-card">
@@ -64,7 +94,29 @@ export default function PropertyCard({ listing }) {
       <div className="property-card-body">
         <p className="property-price">{formatRand(price)}</p>
 
-        <h3 className="property-title">{title}</h3>
+        <div className="property-card-title-row">
+          <h3>{listing.Title}</h3>
+
+          {isBuyer && (
+            <button
+              type="button"
+              className={isSaved ? "card-save-btn saved" : "card-save-btn"}
+              disabled={isSaveLoading}
+              onClick={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+
+                if (isSaved) {
+                  unsaveMutation.mutate();
+                } else {
+                  saveMutation.mutate();
+                }
+              }}
+            >
+              {isSaveLoading ? "..." : isSaved ? "Saved" : "Save"}
+            </button>
+          )}
+        </div>
 
         <div className="property-location">
           <FiMapPin />

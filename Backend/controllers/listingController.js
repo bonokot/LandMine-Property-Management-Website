@@ -149,4 +149,88 @@ export default class ListingController {
             });
         }
     }
+
+    static async getAllAgencies(req, res) {
+        try {
+            const agencies = await ListingService.getAllAgencies(req.user);
+
+            res.json(agencies);
+        } catch (err) {
+            res.status(403).json({
+                error: err.message
+            });
+        }
+    }
+
+    static async selectListingRepresentation(req, res) {
+        try {
+            const result = await ListingService.selectListingRepresentation(
+                req.user,
+                req.body
+            );
+
+            res.json(result);
+        } catch (err) {
+            res.status(400).json({
+                error: err.message
+            });
+        }
+    }
+
+    static async saveProperty(req, res) {
+        try {
+            const result = await ListingService.saveProperty(
+                Number(req.params.id),
+                req.user
+            );
+
+            res.json(result);
+        } catch (err) {
+            res.status(400).json({
+                error: err.message
+            });
+        }
+    }
+
+    static async unsaveProperty(req, res) {
+        try {
+            const result = await ListingService.unsaveProperty(
+                Number(req.params.id),
+                req.user
+            );
+
+            res.json(result);
+        } catch (err) {
+            res.status(400).json({
+                error: err.message
+            });
+        }
+    }
+
+    static async getSavedProperties(req, res) {
+        try {
+            const savedProperties = await ListingService.getSavedProperties(req.user);
+
+            res.json(savedProperties);
+        } catch (err) {
+            res.status(403).json({
+                error: err.message
+            });
+        }
+    }
+
+    static async getSaveStatus(req, res) {
+        try {
+            const result = await ListingService.getSaveStatus(
+                Number(req.params.id),
+                req.user
+            );
+
+            res.json(result);
+        } catch (err) {
+            res.status(400).json({
+                error: err.message
+            });
+        }
+    }
 }

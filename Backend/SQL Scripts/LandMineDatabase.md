@@ -978,3 +978,117 @@ SET Latitude = -25.8601,
 WHERE Title = 'Centurion Starter Apartment';
 
 SET SQL_SAFE_UPDATES = 1;
+
+<!-- Insert more agencies into the database -->
+INSERT INTO Agency (Name, Description, ContactInfo)
+SELECT 'Urban Nest Realty',
+       'Modern real estate agency specialising in city apartments and premium residential properties.',
+       '011 456 7890'
+WHERE NOT EXISTS (
+    SELECT 1 FROM Agency WHERE Name = 'Urban Nest Realty'
+);
+
+INSERT INTO Agency (Name, Description, ContactInfo)
+SELECT 'Prime Property Group',
+       'Residential property agency focused on family homes and estates.',
+       '012 345 6789'
+WHERE NOT EXISTS (
+    SELECT 1 FROM Agency WHERE Name = 'Prime Property Group'
+);
+
+INSERT INTO Agency (Name, Description, ContactInfo)
+SELECT 'Golden Key Estates',
+       'Agency specialising in luxury homes and investment properties.',
+       '021 789 4561'
+WHERE NOT EXISTS (
+    SELECT 1 FROM Agency WHERE Name = 'Golden Key Estates'
+);
+
+INSERT INTO Agency (Name, Description, ContactInfo)
+SELECT 'MetroHome Realty',
+       'Agency assisting sellers with marketing apartments, townhouses, and family homes.',
+       '010 223 9087'
+WHERE NOT EXISTS (
+    SELECT 1 FROM Agency WHERE Name = 'MetroHome Realty'
+);
+
+INSERT INTO Agency (Name, Description, ContactInfo)
+SELECT 'Summit Realty Partners',
+       'Professional real estate agency offering seller support and listing management services.',
+       '011 674 1190'
+WHERE NOT EXISTS (
+    SELECT 1 FROM Agency WHERE Name = 'Summit Realty Partners'
+);
+
+INSERT INTO Agency (Name, Description, ContactInfo)
+SELECT 'OakBridge Properties',
+       'Agency representing residential sellers across suburbs and developing property markets.',
+       '012 882 4401'
+WHERE NOT EXISTS (
+    SELECT 1 FROM Agency WHERE Name = 'OakBridge Properties'
+);
+
+INSERT INTO Agency (Name, Description, ContactInfo)
+SELECT 'Horizon Property Group',
+       'Property group handling residential, commercial, and vacant land listings.',
+       '021 557 3008'
+WHERE NOT EXISTS (
+    SELECT 1 FROM Agency WHERE Name = 'Horizon Property Group'
+);
+
+INSERT INTO Agency (Name, Description, ContactInfo)
+SELECT 'Legacy Homes Agency',
+       'Residential agency focused on family homes, townhouses, and starter apartments.',
+       '011 905 7411'
+WHERE NOT EXISTS (
+    SELECT 1 FROM Agency WHERE Name = 'Legacy Homes Agency'
+);
+
+INSERT INTO Agency (Name, Description, ContactInfo)
+SELECT 'BlueGate Estates',
+       'Agency focused on secure estate living, gated communities, and premium family homes.',
+       '010 778 4402'
+WHERE NOT EXISTS (
+    SELECT 1 FROM Agency WHERE Name = 'BlueGate Estates'
+);
+
+INSERT INTO Agency (Name, Description, ContactInfo)
+SELECT 'Capital City Properties',
+       'Agency handling listings in Pretoria, Centurion, Midrand, and surrounding areas.',
+       '012 330 7654'
+WHERE NOT EXISTS (
+    SELECT 1 FROM Agency WHERE Name = 'Capital City Properties'
+);
+
+<!-- Increased the number of characters that the Title column can store -->
+ALTER TABLE PropertyListing
+MODIFY COLUMN Title VARCHAR(100) NOT NULL;
+
+<!-- Added an Inquiry table to facilitate communication between buyers and sellers -->
+CREATE TABLE Inquiry (
+    InquiryID INT AUTO_INCREMENT PRIMARY KEY,
+    ListingID INT NOT NULL,
+    BuyerID INT NOT NULL,
+    SellerID INT NOT NULL,
+    Message TEXT NOT NULL,
+    Status ENUM('New', 'Read', 'Responded', 'Closed') NOT NULL DEFAULT 'New',
+    CreatedAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_inquiry_listing
+        FOREIGN KEY (ListingID)
+        REFERENCES PropertyListing(ListingID)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+
+    CONSTRAINT fk_inquiry_buyer
+        FOREIGN KEY (BuyerID)
+        REFERENCES Buyer(BuyerID)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+
+    CONSTRAINT fk_inquiry_seller
+        FOREIGN KEY (SellerID)
+        REFERENCES Seller(SellerID)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);

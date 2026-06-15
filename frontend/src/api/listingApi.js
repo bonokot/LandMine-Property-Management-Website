@@ -100,3 +100,82 @@ export const getMySellerListings = async () => {
 
   return response.data;
 };
+
+export const getAllAgencies = async () => {
+  const token = localStorage.getItem("landmine_token");
+
+  const response = await api.get("/listings/agencies", {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  return response.data;
+};
+
+export const selectListingRepresentation = async (payload) => {
+  const token = localStorage.getItem("landmine_token");
+
+  const response = await api.post("/listings/listing-representation", payload, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  return response.data;
+};
+
+export const saveProperty = async (listingId) => {
+  const token = localStorage.getItem("landmine_token");
+
+  const response = await api.post(
+    `/listings/listings/${listingId}/save`,
+    {},
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  return response.data;
+};
+
+export const unsaveProperty = async (listingId) => {
+  const token = localStorage.getItem("landmine_token");
+
+  const response = await api.delete(`/listings/listings/${listingId}/save`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  return response.data;
+};
+
+export const getSavedProperties = async () => {
+  const token = localStorage.getItem("landmine_token");
+
+  const response = await api.get("/listings/buyer/saved", {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  return response.data;
+};
+
+export const getSaveStatus = async (listingId) => {
+  const token = localStorage.getItem("landmine_token");
+
+  const response = await api.get(
+    `/listings/listings/${listingId}/save-status`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  return response.data;
+};

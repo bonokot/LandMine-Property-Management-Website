@@ -6,12 +6,9 @@ import { MdBed, MdBathtub, MdDirectionsCar } from "react-icons/md";
 
 import MainLayout from "../layouts/MainLayout";
 import PropertyMap from "../components/maps/PropertyMap";
-import {
-  approveListing,
-  getAdminListingReviewDetails,
-  rejectListing,
-} from "../api/adminApi";
+import {approveListing, getAdminListingReviewDetails, rejectListing,} from "../api/adminApi";
 import { formatRand } from "../utilities/formatCurrency";
+import { getImageUrl } from "../utilities/getImageUrl";
 
 import "../styles/admin-listing-review.css";
 
@@ -121,13 +118,9 @@ export default function AdminListingReview() {
   const media = listing.Media || [];
   const amenities = listing.Amenities || [];
 
-  const fallbackImage =
-    "https://images.unsplash.com/photo-1560518883-ce09059eeffa";
-
-  const activeImage =
-    media[activeImageIndex]?.Url ||
-    listing.PrimaryImage ||
-    fallbackImage;
+  const activeImage = getImageUrl(
+    media[activeImageIndex]?.Url || listing.PrimaryImage
+  );
 
   const sellerName = `${listing.FirstName || ""} ${
     listing.Surname || ""
@@ -179,7 +172,7 @@ export default function AdminListingReview() {
                         }
                         onClick={() => setActiveImageIndex(index)}
                       >
-                        <img src={item.Url || fallbackImage} alt="" />
+                        <img src={getImageUrl(item.Url)} alt="" />
                       </button>
                     ))}
                   </div>

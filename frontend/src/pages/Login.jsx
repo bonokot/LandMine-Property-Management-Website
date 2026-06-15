@@ -69,7 +69,7 @@ export default function Login() {
       } else if (userType === "Admin") {
         navigate("/admin/dashboard");
       } else {
-        navigate("/listings");
+        navigate("/buyer/dashboard");
       }
     } catch (err) {
       setError(

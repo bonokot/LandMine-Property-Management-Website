@@ -379,6 +379,159 @@ class ListingService {
     static async getAmenities() {
         return await ListingRepository.getAmenities();
     }
+
+    static async getAllAgencies(user) {
+        const seller = await ListingRepository.getSellerByUserId(user.userId);
+
+        if (!seller) {
+            throw new Error("Only sellers can view agencies.");
+        }
+
+        return await ListingRepository.getAllAgencies();
+    }
+
+    static async selectListingRepresentation(user, payload) {
+        const seller = await ListingRepository.getSellerByUserId(user.userId);
+
+        if (!seller) {
+            throw new Error("Only sellers can select listing representation.");
+        }
+
+        const { listingMethod, AgencyID } = payload;
+
+        if (!listingMethod) {
+            throw new Error("Please select how you want to list the property.");
+        }
+
+        if (listingMethod === "independent") {
+            return {
+                listingMethod: "independent",
+                AgencyID: null,
+                message: "You selected to list independently."
+            };
+        }
+
+        if (listingMethod !== "agency") {
+            throw new Error("Invalid listing method selected.");
+        }
+
+        if (!AgencyID) {
+            throw new Error("Please select an agency.");
+        }
+
+        const agency = await ListingRepository.getAgencyById(Number(AgencyID));
+
+        if (!agency) {
+            throw new Error("Selected agency could not be found.");
+        }
+
+        await ListingRepository.linkSellerToAgency(
+            seller.SellerID,
+            Number(AgencyID)
+        );
+
+        return {
+            listingMethod: "agency",
+            AgencyID: Number(AgencyID),
+            agency,
+            message: "Agency selected successfully."
+        };
+    }
+
+    static async saveProperty(listingId, user) {
+        if (!listingId || isNaN(listingId)) {
+            throw new Error("Invalid listing ID.");
+        }
+
+        if (!user || user.userType !== "Buyer") {
+            throw new Error("Only buyers can save properties.");
+        }
+
+        const buyer = await ListingRepository.getBuyerByUserId(user.userId);
+
+        if (!buyer) {
+            throw new Error("Buyer profile could not be found.");
+        }
+
+        const listing = await ListingRepository.getApprovedListingById(listingId);
+
+        if (!listing) {
+            throw new Error("Only approved listings can be saved.");
+        }
+
+        await ListingRepository.saveProperty(buyer.BuyerID, listingId);
+
+        return {
+            saved: true,
+            message: "Property saved successfully."
+        };
+    }
+
+    static async unsaveProperty(listingId, user) {
+        if (!listingId || isNaN(listingId)) {
+            throw new Error("Invalid listing ID.");
+        }
+
+        if (!user || user.userType !== "Buyer") {
+            throw new Error("Only buyers can remove saved properties.");
+        }
+
+        const buyer = await ListingRepository.getBuyerByUserId(user.userId);
+
+        if (!buyer) {
+            throw new Error("Buyer profile could not be found.");
+        }
+
+        await ListingRepository.unsaveProperty(buyer.BuyerID, listingId);
+
+        return {
+            saved: false,
+            message: "Property removed from saved properties."
+        };
+    }
+
+    static async getSavedProperties(user) {
+        if (!user || user.userType !== "Buyer") {
+            throw new Error("Only buyers can view saved properties.");
+        }
+
+        const buyer = await ListingRepository.getBuyerByUserId(user.userId);
+
+        if (!buyer) {
+            throw new Error("Buyer profile could not be found.");
+        }
+
+        return await ListingRepository.getSavedPropertiesByBuyerId(buyer.BuyerID);
+    }
+
+    static async getSaveStatus(listingId, user) {
+        if (!listingId || isNaN(listingId)) {
+            throw new Error("Invalid listing ID.");
+        }
+
+        if (!user || user.userType !== "Buyer") {
+            return {
+                saved: false
+            };
+        }
+
+        const buyer = await ListingRepository.getBuyerByUserId(user.userId);
+
+        if (!buyer) {
+            return {
+                saved: false
+            };
+        }
+
+        const saved = await ListingRepository.isPropertySaved(
+            buyer.BuyerID,
+            listingId
+        );
+
+        return {
+            saved
+        };
+    }
 }
 
 export default ListingService;

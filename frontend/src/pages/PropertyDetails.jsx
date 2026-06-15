@@ -8,6 +8,10 @@ import MainLayout from "../layouts/MainLayout";
 import { getListingById } from "../api/listingApi";
 import { formatRand } from "../utilities/formatCurrency";
 import PropertyMap from "../components/maps/PropertyMap";
+import { getImageUrl } from "../utilities/getImageUrl";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { getSaveStatus, saveProperty, unsaveProperty } from "../api/listingApi";
+import { useAuth } from "../context/AuthContext";
 
 import "../styles/property-details.css";
 
@@ -25,6 +29,34 @@ export default function PropertyDetails() {
     queryFn: () => getListingById(id),
     enabled: Boolean(id),
   });
+
+  const queryClient = useQueryClient();
+  const { authUser, isLoggedIn } = useAuth();
+
+  const userType = authUser?.UserType || authUser?.userType;
+  const isBuyer = isLoggedIn && userType === "Buyer";
+
+  const { data: saveStatus } = useQuery({
+    queryKey: ["save-status", id],
+    queryFn: () => getSaveStatus(id),
+    enabled: Boolean(id) && isBuyer,
+  });
+
+  const saveMutation = useMutation({
+    mutationFn: () => saveProperty(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries(["save-status", id]);
+    },
+  });
+
+  const unsaveMutation = useMutation({
+    mutationFn: () => unsaveProperty(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries(["save-status", id]);
+    },
+  });
+
+  const isSaved = saveStatus?.saved;
 
   if (isLoading) {
     return (
@@ -73,14 +105,11 @@ export default function PropertyDetails() {
   const media = listing.Media || listing.media || [];
   const amenities = listing.Amenities || listing.amenities || [];
 
-  const fallbackImage =
-    "https://images.unsplash.com/photo-1560518883-ce09059eeffa";
-
-  const activeImage =
+  const activeImage = getImageUrl(
     media[activeImageIndex]?.Url ||
-    media[activeImageIndex]?.url ||
-    listing.PrimaryImage ||
-    fallbackImage;
+      media[activeImageIndex]?.url ||
+      listing.PrimaryImage
+  );
 
   const title = listing.Title || listing.title || "Untitled Property";
   const price = listing.Price || listing.price;
@@ -124,7 +153,7 @@ export default function PropertyDetails() {
                 {media.length > 1 && (
                   <div className="details-thumbnails">
                     {media.map((item, index) => {
-                      const imageUrl = item.Url || item.url || fallbackImage;
+                      const imageUrl = getImageUrl(item.Url || item.url);
 
                       return (
                         <button
@@ -154,6 +183,27 @@ export default function PropertyDetails() {
 
                   <p className="details-price">{formatRand(price)}</p>
                 </div>
+
+                {isBuyer && (
+                  <button
+                    type="button"
+                    className={isSaved ? "save-property-btn saved" : "save-property-btn"}
+                    disabled={saveMutation.isPending || unsaveMutation.isPending}
+                    onClick={() => {
+                      if (isSaved) {
+                        unsaveMutation.mutate();
+                      } else {
+                        saveMutation.mutate();
+                      }
+                    }}
+                  >
+                    {saveMutation.isPending || unsaveMutation.isPending
+                      ? "Please wait..."
+                      : isSaved
+                      ? "Saved"
+                      : "Save Property"}
+                  </button>
+                )}
 
                 <div className="details-address">
                   <FiMapPin />
@@ -249,10 +299,6 @@ export default function PropertyDetails() {
 
                 <button type="button" className="contact-primary-btn">
                   Send Enquiry
-                </button>
-
-                <button type="button" className="contact-secondary-btn">
-                  Save Property
                 </button>
               </div>
             </aside>

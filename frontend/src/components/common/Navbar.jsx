@@ -81,7 +81,7 @@ export default function Navbar() {
                       </Link>
 
                       <Link
-                        to="/seller/listings/create"
+                        to="/seller/listings/representation"
                         onClick={() => setIsProfileOpen(false)}
                       >
                         List Property
@@ -92,6 +92,15 @@ export default function Navbar() {
                   {userType === "Admin" && (
                     <Link
                       to="/admin/dashboard"
+                      onClick={() => setIsProfileOpen(false)}
+                    >
+                      Dashboard
+                    </Link>
+                  )}
+
+                  {userType === "Buyer" && (
+                    <Link
+                      to="/buyer/dashboard"
                       onClick={() => setIsProfileOpen(false)}
                     >
                       Dashboard
@@ -187,7 +196,7 @@ export default function Navbar() {
                     </Link>
 
                     <Link
-                      to="/seller/listings/create"
+                      to="/seller/listings/representation"
                       className="mobile-profile-link"
                       onClick={closeMenu}
                     >
@@ -199,6 +208,16 @@ export default function Navbar() {
                 {userType === "Admin" && (
                   <Link
                     to="/admin/dashboard"
+                    className="mobile-profile-link"
+                    onClick={closeMenu}
+                  >
+                    Dashboard
+                  </Link>
+                )}
+
+                {userType === "Buyer" && (
+                  <Link
+                    to="/buyer/dashboard"
                     className="mobile-profile-link"
                     onClick={closeMenu}
                   >

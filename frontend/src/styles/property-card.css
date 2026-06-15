@@ -157,3 +157,60 @@ with wrap allowing them to move to the next line on smaller screens*/
 .property-details-link:hover {
   color: var(--color-secondary);
 }
+
+.card-save-btn {
+  border: 1px solid var(--color-primary);
+  background-color: var(--color-white);
+  color: var(--color-primary);
+  border-radius: 999px;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 900;
+  cursor: pointer;
+  position: relative;
+  z-index: 5;
+}
+
+.card-save-btn:hover {
+  background-color: var(--color-surface);
+}
+
+.card-save-btn.saved {
+  background-color: var(--color-primary);
+  color: var(--color-white);
+}
+
+.card-save-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.property-card-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.property-card-title-row h3 {
+  margin: 0;
+  flex: 1;
+}
+
+.card-save-btn {
+  margin-left: auto;
+  flex-shrink: 0;
+  border: 1px solid var(--color-primary);
+  background-color: var(--color-white);
+  color: var(--color-primary);
+  border-radius: 999px;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.card-save-btn.saved {
+  background-color: var(--color-primary);
+  color: var(--color-white);
+}

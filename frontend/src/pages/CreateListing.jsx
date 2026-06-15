@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 
@@ -58,6 +58,27 @@ export default function CreateListing() {
   const [successMessage, setSuccessMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isGeocoding, setIsGeocoding] = useState(false);
+  const [representation, setRepresentation] = useState(null);
+  const [step, setStep] = useState("form");
+  const [imagePreviews, setImagePreviews] = useState([]);
+
+  useEffect(() => {
+    const storedRepresentation = sessionStorage.getItem(
+      "landmine_listing_representation"
+    );
+
+    if (!storedRepresentation) {
+      navigate("/seller/listings/representation");
+      return;
+    }
+
+    try {
+      setRepresentation(JSON.parse(storedRepresentation));
+    } catch {
+      sessionStorage.removeItem("landmine_listing_representation");
+      navigate("/seller/listings/representation");
+    }
+  }, [navigate]);
 
   const handleGetCoordinates = async () => {
     setError("");
@@ -114,8 +135,35 @@ export default function CreateListing() {
   };
 
   const handleImageChange = (event) => {
-    const selectedFiles = Array.from(event.target.files || []);
-    setImages(selectedFiles);
+    const selectedFiles = Array.from(event.target.files);
+
+    if (!selectedFiles.length) return;
+
+    const updatedImages = [...images, ...selectedFiles].slice(0, 10);
+
+    setImages(updatedImages);
+
+    const previews = updatedImages.map((file) => ({
+      name: file.name,
+      url: URL.createObjectURL(file),
+    }));
+
+    setImagePreviews(previews);
+
+    event.target.value = "";
+  };
+
+  const removeImage = (indexToRemove) => {
+    const updatedImages = images.filter((_, index) => index !== indexToRemove);
+
+    setImages(updatedImages);
+
+    const updatedPreviews = updatedImages.map((file) => ({
+      name: file.name,
+      url: URL.createObjectURL(file),
+    }));
+
+    setImagePreviews(updatedPreviews);
   };
 
   const validateForm = () => {
@@ -139,7 +187,7 @@ export default function CreateListing() {
     return "";
   };
 
-  const handleSubmit = async (event) => {
+  const handleSubmit = (event) => {
     event.preventDefault();
 
     setError("");
@@ -149,6 +197,40 @@ export default function CreateListing() {
 
     if (validationError) {
       setError(validationError);
+      return;
+    }
+
+    if (!images.length) {
+      setError("Please upload at least one property image.");
+      return;
+    }
+
+    setStep("summary");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const confirmUpload = async () => {
+    setError("");
+    setSuccessMessage("");
+
+    const storedRepresentation = sessionStorage.getItem(
+      "landmine_listing_representation"
+    );
+
+    if (!storedRepresentation) {
+      setError("Please choose whether to list independently or with an agency.");
+      navigate("/seller/listings/representation");
+      return;
+    }
+
+    let selectedRepresentation;
+
+    try {
+      selectedRepresentation = JSON.parse(storedRepresentation);
+    } catch {
+      setError("Listing representation could not be read. Please select it again.");
+      sessionStorage.removeItem("landmine_listing_representation");
+      navigate("/seller/listings/representation");
       return;
     }
 
@@ -163,6 +245,8 @@ export default function CreateListing() {
     payload.append("NumBathrooms", formData.NumBathrooms || 0);
     payload.append("NumParkings", formData.NumParkings || 0);
     payload.append("TierID", formData.TierID);
+    payload.append("AgencyID", selectedRepresentation.AgencyID || "");
+    payload.append("Amenities", JSON.stringify(formData.Amenities));
 
     if (formData.Latitude) {
       payload.append("Latitude", formData.Latitude);
@@ -172,8 +256,6 @@ export default function CreateListing() {
       payload.append("Longitude", formData.Longitude);
     }
 
-    payload.append("Amenities", JSON.stringify(formData.Amenities));
-
     images.forEach((image) => {
       payload.append("media", image);
     });
@@ -182,6 +264,8 @@ export default function CreateListing() {
       setIsSubmitting(true);
 
       await createListing(payload);
+
+      sessionStorage.removeItem("landmine_listing_representation");
 
       setSuccessMessage(
         "Listing submitted successfully. It will appear once approved by an admin."
@@ -200,6 +284,133 @@ export default function CreateListing() {
       setIsSubmitting(false);
     }
   };
+
+  const goBackToRepresentation = () => {
+    navigate("/seller/listings/representation");
+  };
+
+  const cancelUploadProcess = () => {
+    sessionStorage.removeItem("landmine_listing_representation");
+    navigate("/seller/dashboard");
+  };
+
+  const goBackToForm = () => {
+    setStep("form");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  if (step === "summary") {
+    return (
+      <MainLayout>
+        <section className="create-listing-page">
+          <div className="container">
+            <div className="create-listing-header">
+              <p className="section-label">Review Listing</p>
+              <h1>Confirm your property listing</h1>
+              <p>
+                Please review your listing details before submitting it for admin
+                approval.
+              </p>
+            </div>
+
+            {error && (
+              <div className="listing-alert listing-alert-error">{error}</div>
+            )}
+
+            <div className="listing-summary-layout">
+              <div className="listing-summary-card">
+                <h2>{formData.Title}</h2>
+
+                <p className="summary-price">
+                  R {Number(formData.Price).toLocaleString()}
+                </p>
+
+                <p>{formData.Address}</p>
+
+                <div className="summary-meta">
+                  <span>{formData.PropertyType}</span>
+                  <span>{formData.NumBedrooms || 0} Bedrooms</span>
+                  <span>{formData.NumBathrooms || 0} Bathrooms</span>
+                  <span>{formData.NumParkings || 0} Parking</span>
+                </div>
+
+                <div className="summary-section">
+                  <h3>Description</h3>
+                  <p>{formData.Description}</p>
+                </div>
+
+                <div className="summary-section">
+                  <h3>Location Coordinates</h3>
+                  <p>
+                    Latitude: {formData.Latitude || "Not provided"} <br />
+                    Longitude: {formData.Longitude || "Not provided"}
+                  </p>
+                </div>
+
+                <div className="summary-section">
+                  <h3>Listing Representation</h3>
+
+                  {representation?.listingMethod === "agency" ? (
+                    <p>
+                      Listing with agency:{" "}
+                      <strong>
+                        {representation.agency?.Name || "Selected agency"}
+                      </strong>
+                    </p>
+                  ) : (
+                    <p>Listing independently</p>
+                  )}
+                </div>
+              </div>
+
+              <div className="listing-summary-card">
+                <h2>Uploaded Images</h2>
+
+                <div className="summary-image-grid">
+                  {imagePreviews.map((image, index) => (
+                    <div
+                      key={`${image.name}-${index}`}
+                      className="summary-image-card"
+                    >
+                      <img src={image.url} alt={image.name} />
+                      {index === 0 && <span>Primary</span>}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="create-listing-actions">
+              <button
+                type="button"
+                className="secondary-listing-btn"
+                onClick={goBackToForm}
+              >
+                Back to Edit
+              </button>
+
+              <button
+                type="button"
+                className="danger-listing-btn"
+                onClick={cancelUploadProcess}
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                className="primary-listing-btn"
+                onClick={confirmUpload}
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? "Submitting..." : "Confirm Upload"}
+              </button>
+            </div>
+          </div>
+        </section>
+      </MainLayout>
+    );
+  }
 
   return (
     <MainLayout>
@@ -220,6 +431,19 @@ export default function CreateListing() {
             {successMessage && (
               <div className="listing-alert listing-alert-success">
                 {successMessage}
+              </div>
+            )}
+
+            {representation && (
+              <div className="listing-alert listing-alert-info">
+                {representation.listingMethod === "agency" ? (
+                  <>
+                    Listing with agency:{" "}
+                    <strong>{representation.agency?.Name || "Selected agency"}</strong>
+                  </>
+                ) : (
+                  <>Listing independently</>
+                )}
               </div>
             )}
 
@@ -451,12 +675,21 @@ export default function CreateListing() {
                 />
               </div>
 
-              {images.length > 0 && (
-                <div className="image-preview-grid">
-                  {images.map((image, index) => (
-                    <div key={`${image.name}-${index}`} className="image-preview">
-                      <img src={URL.createObjectURL(image)} alt={image.name} />
-                      {index === 0 && <span>Primary</span>}
+              {imagePreviews.length > 0 && (
+                <div className="uploaded-image-grid">
+                  {imagePreviews.map((image, index) => (
+                    <div key={`${image.name}-${index}`} className="uploaded-image-card">
+                      <img src={image.url} alt={image.name} />
+
+                      <button
+                        type="button"
+                        className="remove-image-btn"
+                        onClick={() => removeImage(index)}
+                      >
+                        Remove
+                      </button>
+
+                      {index === 0 && <span className="primary-image-badge">Primary</span>}
                     </div>
                   ))}
                 </div>
@@ -467,9 +700,25 @@ export default function CreateListing() {
               </p>
             </div>
 
-            <div className="listing-submit-row">
-              <button type="submit" disabled={isSubmitting}>
-                {isSubmitting ? "Submitting Listing..." : "Submit for Approval"}
+            <div className="create-listing-actions">
+              <button
+                type="button"
+                className="secondary-listing-btn"
+                onClick={goBackToRepresentation}
+              >
+                Back
+              </button>
+
+              <button
+                type="button"
+                className="danger-listing-btn"
+                onClick={cancelUploadProcess}
+              >
+                Cancel
+              </button>
+
+              <button type="submit" className="primary-listing-btn">
+                Review Listing
               </button>
             </div>
           </form>
