@@ -208,3 +208,54 @@ export const getEditableListingById = async (listingId) => {
 
   return response.data;
 };
+
+export const updateListingAvailability = async (
+  listingId,
+  availabilityStatus
+) => {
+  const token = localStorage.getItem("landmine_token");
+
+  const response = await api.patch(
+    `/listings/${listingId}/availability`,
+    { availabilityStatus },
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  return response.data;
+};
+
+export const removeSellerListing = async (listingId) => {
+  const token = localStorage.getItem("landmine_token");
+
+  const response = await api.delete(`/listings/${listingId}`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  return response.data;
+};
+
+export const getListingsForComparison = async (listingIds) => {
+  const response = await api.get("/listings/compare", {
+    params: {
+      ids: listingIds.join(","),
+    },
+  });
+
+  return response.data;
+};
+
+export const getListingSearchSuggestions = async (query) => {
+  const response = await api.get("/listings/search-suggestions", {
+    params: {
+      q: query,
+    },
+  });
+
+  return response.data;
+};

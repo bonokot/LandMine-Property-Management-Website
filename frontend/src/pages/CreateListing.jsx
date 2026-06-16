@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import MainLayout from "../layouts/MainLayout";
 import { createListing, getAmenities } from "../api/listingApi";
 import { geocodeAddress } from "../utilities/geocodeAddress";
+import GoogleAddressAutocomplete from "../components/maps/GoogleAddressAutocomplete";
 
 import "../styles/create-listing.css";
 
@@ -510,13 +511,25 @@ export default function CreateListing() {
 
                 <div className="listing-field">
                     <label htmlFor="Address">Address</label>
-                    <input
-                    id="Address"
-                    name="Address"
-                    type="text"
-                    value={formData.Address}
-                    onChange={handleChange}
-                    placeholder="e.g. Sandton City, Sandton, South Africa"
+                    <GoogleAddressAutocomplete
+                      id="Address"
+                      name="Address"
+                      value={formData.Address}
+                      placeholder="Start typing the property address"
+                      onChange={(value) => {
+                        setFormData((currentData) => ({
+                          ...currentData,
+                          Address: value,
+                        }));
+                      }}
+                      onPlaceSelected={({ address, latitude, longitude }) => {
+                        setFormData((currentData) => ({
+                          ...currentData,
+                          Address: address,
+                          Latitude: String(latitude),
+                          Longitude: String(longitude),
+                        }));
+                      }}
                     />
                 </div>
 
@@ -531,8 +544,9 @@ export default function CreateListing() {
                 </button>
 
                 <p className="listing-help-text important-help-text">
-                    Click “Find Location on Map” after entering the address. This will
-                    automatically fill in the coordinates used for the property map.
+                  Start typing an address and select one of the Google suggestions to
+                  automatically fill in the coordinates. If you type the address manually, click
+                  “Find Location on Map”.
                 </p>
 
                 <div className="listing-form-row">

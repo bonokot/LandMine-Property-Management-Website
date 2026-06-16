@@ -9,6 +9,8 @@ import {
   updateListing,
 } from "../api/listingApi";
 import { getImageUrl } from "../utilities/getImageUrl";
+import { geocodeAddress } from "../utilities/geocodeAddress";
+import GoogleAddressAutocomplete from "../components/maps/GoogleAddressAutocomplete";
 
 import "../styles/edit-listing.css";
 
@@ -41,7 +43,11 @@ export default function EditListing() {
   const [mediaFiles, setMediaFiles] = useState([]);
   const [mediaPreviews, setMediaPreviews] = useState([]);
   const [confirmImageReplacement, setConfirmImageReplacement] = useState(false);
+
   const [errorMessage, setErrorMessage] = useState("");
+  const [addressError, setAddressError] = useState("");
+  const [addressSuccess, setAddressSuccess] = useState("");
+  const [isFindingCoordinates, setIsFindingCoordinates] = useState(false);
 
   const {
     data: listing,
@@ -54,10 +60,7 @@ export default function EditListing() {
     enabled: Boolean(id),
   });
 
-  const {
-    data: amenities = [],
-    isLoading: amenitiesLoading,
-  } = useQuery({
+  const { data: amenities = [], isLoading: amenitiesLoading } = useQuery({
     queryKey: ["amenities"],
     queryFn: getAmenities,
   });
@@ -113,6 +116,7 @@ export default function EditListing() {
           err.response?.data?.message ||
           "Could not update listing."
       );
+      window.scrollTo({ top: 0, behavior: "smooth" });
     },
   });
 
@@ -123,6 +127,53 @@ export default function EditListing() {
       ...previous,
       [name]: value,
     }));
+  };
+
+  const handleAddressChange = (value) => {
+    setAddressError("");
+    setAddressSuccess("");
+
+    setForm((previous) => ({
+      ...previous,
+      Address: value,
+      Latitude: "",
+      Longitude: "",
+    }));
+  };
+
+  const handlePlaceSelected = ({ address, latitude, longitude }) => {
+    setAddressError("");
+    setAddressSuccess("Address selected successfully. Coordinates have been updated.");
+
+    setForm((previous) => ({
+      ...previous,
+      Address: address,
+      Latitude: String(latitude),
+      Longitude: String(longitude),
+    }));
+  };
+
+  const handleFindCoordinates = async () => {
+    try {
+      setAddressError("");
+      setAddressSuccess("");
+      setIsFindingCoordinates(true);
+
+      const result = await geocodeAddress(form.Address);
+
+      setForm((previous) => ({
+        ...previous,
+        Address: result.formattedAddress,
+        Latitude: String(result.latitude),
+        Longitude: String(result.longitude),
+      }));
+
+      setAddressSuccess("Location found successfully. Coordinates have been updated.");
+    } catch (error) {
+      setAddressError(error.message || "Could not find coordinates for this address.");
+    } finally {
+      setIsFindingCoordinates(false);
+    }
   };
 
   const handleAmenityToggle = (amenityId) => {
@@ -138,12 +189,12 @@ export default function EditListing() {
   const handleMediaChange = (event) => {
     const files = Array.from(event.target.files || []);
 
-    setMediaFiles(files);
-    setConfirmImageReplacement(false);
-
     mediaPreviews.forEach((preview) => {
       URL.revokeObjectURL(preview.url);
     });
+
+    setMediaFiles(files);
+    setConfirmImageReplacement(false);
 
     const previews = files.map((file) => ({
       name: file.name,
@@ -168,11 +219,11 @@ export default function EditListing() {
     if (Number(form.NumBathrooms) < 0) return "Bathrooms cannot be negative.";
     if (Number(form.NumParkings) < 0) return "Parking spaces cannot be negative.";
 
-    if (form.Latitude !== "" && Number.isNaN(Number(form.Latitude))) {
+    if (form.Latitude && Number.isNaN(Number(form.Latitude))) {
       return "Latitude must be a valid number.";
     }
 
-    if (form.Longitude !== "" && Number.isNaN(Number(form.Longitude))) {
+    if (form.Longitude && Number.isNaN(Number(form.Longitude))) {
       return "Longitude must be a valid number.";
     }
 
@@ -181,7 +232,9 @@ export default function EditListing() {
 
   const handleSubmit = (event) => {
     event.preventDefault();
+
     setErrorMessage("");
+    setAddressError("");
 
     const validationError = validateForm();
 
@@ -269,6 +322,16 @@ export default function EditListing() {
             </Link>
           </div>
 
+          {listing?.Status === "Approved" && (
+            <div className="approved-edit-warning">
+              <strong>Important:</strong>
+              <p>
+                Editing this approved listing will send it back to admin review
+                and temporarily hide it from the public website.
+              </p>
+            </div>
+          )}
+
           {listing?.Status === "Rejected" && listing?.RejectionReason && (
             <div className="edit-rejection-box">
               <h2>Admin Rejection Reason</h2>
@@ -338,13 +401,38 @@ export default function EditListing() {
 
               <div className="form-group full-width">
                 <label htmlFor="Address">Address</label>
-                <input
+
+                <GoogleAddressAutocomplete
                   id="Address"
                   name="Address"
                   value={form.Address}
-                  onChange={handleChange}
-                  required
+                  placeholder="Start typing the property address"
+                  onChange={handleAddressChange}
+                  onPlaceSelected={handlePlaceSelected}
                 />
+
+                <button
+                  type="button"
+                  className="coordinate-btn"
+                  onClick={handleFindCoordinates}
+                  disabled={isFindingCoordinates}
+                >
+                  {isFindingCoordinates ? "Finding Location..." : "Find Location on Map"}
+                </button>
+
+                <p className="listing-help-text">
+                  Select an address from the suggestions to automatically fill
+                  coordinates, or type the address manually and click “Find
+                  Location on Map”.
+                </p>
+
+                {addressSuccess && (
+                  <p className="address-success-text">{addressSuccess}</p>
+                )}
+
+                {addressError && (
+                  <p className="address-error-text">{addressError}</p>
+                )}
               </div>
 
               <div className="form-group">
@@ -393,8 +481,11 @@ export default function EditListing() {
                 <input
                   id="Latitude"
                   name="Latitude"
+                  type="text"
                   value={form.Latitude}
-                  onChange={handleChange}
+                  readOnly
+                  placeholder="Filled automatically"
+                  className="readonly-coordinate-input"
                 />
               </div>
 
@@ -403,8 +494,11 @@ export default function EditListing() {
                 <input
                   id="Longitude"
                   name="Longitude"
+                  type="text"
                   value={form.Longitude}
-                  onChange={handleChange}
+                  readOnly
+                  placeholder="Filled automatically"
+                  className="readonly-coordinate-input"
                 />
               </div>
 
@@ -414,9 +508,7 @@ export default function EditListing() {
                 {amenitiesLoading ? (
                   <p className="edit-listing-helper">Loading amenities...</p>
                 ) : amenities.length === 0 ? (
-                  <p className="edit-listing-helper">
-                    No amenities found.
-                  </p>
+                  <p className="edit-listing-helper">No amenities found.</p>
                 ) : (
                   <div className="edit-amenities-grid">
                     {amenities.map((amenity) => {
@@ -473,10 +565,10 @@ export default function EditListing() {
               </div>
 
               <div className="form-group full-width">
-                <label htmlFor="replacementImages">Replace Listing Images</label>
+                <label htmlFor="media">Replace Listing Images</label>
 
                 <input
-                  id="replacementImages"
+                  id="media"
                   type="file"
                   multiple
                   accept="image/*"
@@ -484,8 +576,7 @@ export default function EditListing() {
                 />
 
                 <small>
-                  Leave this empty if you want to keep the current listing
-                  images.
+                  Leave this empty if you want to keep the current listing images.
                 </small>
 
                 {mediaPreviews.length > 0 && (

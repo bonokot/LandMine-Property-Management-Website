@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 
@@ -21,48 +21,40 @@ export default function Listings() {
     bathrooms: searchParams.get("bathrooms") || "",
     parkings: searchParams.get("parkings") || "",
     amenities: searchParams.get("amenities")
-    ? searchParams.get("amenities").split(",")
-    : [],
+      ? searchParams.get("amenities").split(",")
+      : [],
   });
 
-  const {
-    data: amenities = [],
-    isLoading: isLoadingAmenities,
-    } = useQuery({
+  const { data: amenities = [], isLoading: isLoadingAmenities } = useQuery({
     queryKey: ["amenities"],
     queryFn: getAmenities,
-    });
+  });
 
-  const apiFilters = {
-    propertyType: filters.propertyType || undefined,
-    minPrice: filters.minPrice || undefined,
-    maxPrice: filters.maxPrice || undefined,
-    bedrooms: filters.bedrooms || undefined,
-    bathrooms: filters.bathrooms || undefined,
-    parkings: filters.parkings || undefined,
-    amenities: filters.amenities.length ? filters.amenities.join(",") : undefined,
-    limit: 20,
-  };
+  const apiFilters = useMemo(
+    () => ({
+      search: filters.location || undefined,
+      propertyType: filters.propertyType || undefined,
+      minPrice: filters.minPrice || undefined,
+      maxPrice: filters.maxPrice || undefined,
+      bedrooms: filters.bedrooms || undefined,
+      bathrooms: filters.bathrooms || undefined,
+      parkings: filters.parkings || undefined,
+      amenities: filters.amenities.length
+        ? filters.amenities.join(",")
+        : undefined,
+      limit: 20,
+    }),
+    [filters]
+  );
 
   const {
     data: listings = [],
     isLoading,
     isError,
     error,
-    refetch,
   } = useQuery({
     queryKey: ["listings", apiFilters],
     queryFn: () => getListings(apiFilters),
-  });
-
-  const filteredListings = listings.filter((listing) => {
-    if (!filters.location) {
-      return true;
-    }
-
-    const address = listing.Address || listing.address || "";
-
-    return address.toLowerCase().includes(filters.location.toLowerCase());
   });
 
   const handleChange = (event) => {
@@ -74,20 +66,27 @@ export default function Listings() {
     }));
   };
 
+  const handleLocationChange = (value) => {
+    setFilters((currentFilters) => ({
+      ...currentFilters,
+      location: value,
+    }));
+  };
+
   const handleAmenityChange = (event) => {
     const { value, checked } = event.target;
 
     setFilters((currentFilters) => {
-        const currentAmenities = currentFilters.amenities || [];
+      const currentAmenities = currentFilters.amenities || [];
 
-        return {
+      return {
         ...currentFilters,
         amenities: checked
-            ? [...currentAmenities, value]
-            : currentAmenities.filter((amenityId) => amenityId !== value),
-        };
+          ? [...currentAmenities, value]
+          : currentAmenities.filter((amenityId) => amenityId !== value),
+      };
     });
-    };
+  };
 
   const handleApplyFilters = (event) => {
     event.preventDefault();
@@ -95,17 +94,17 @@ export default function Listings() {
     const params = {};
 
     Object.entries(filters).forEach(([key, value]) => {
-        if (Array.isArray(value)) {
+      if (Array.isArray(value)) {
         if (value.length > 0) {
-            params[key] = value.join(",");
+          params[key] = value.join(",");
         }
-        } else if (value) {
+      } else if (value) {
         params[key] = value;
-        }
+      }
     });
 
     setSearchParams(params);
-    };
+  };
 
   const handleClearFilters = () => {
     const clearedFilters = {
@@ -132,7 +131,9 @@ export default function Listings() {
       bedrooms: searchParams.get("bedrooms") || "",
       bathrooms: searchParams.get("bathrooms") || "",
       parkings: searchParams.get("parkings") || "",
-      amenities: searchParams.get("amenities") ? searchParams.get("amenities").split(",") : [],
+      amenities: searchParams.get("amenities")
+        ? searchParams.get("amenities").split(",")
+        : [],
     });
   }, [searchParams]);
 
@@ -157,6 +158,7 @@ export default function Listings() {
               amenities={amenities}
               isLoadingAmenities={isLoadingAmenities}
               onChange={handleChange}
+              onLocationChange={handleLocationChange}
               onAmenityChange={handleAmenityChange}
               onSubmit={handleApplyFilters}
               onClear={handleClearFilters}
@@ -167,7 +169,7 @@ export default function Listings() {
                 <h2>Available Listings</h2>
 
                 {!isLoading && !isError && (
-                  <span>{filteredListings.length} result(s)</span>
+                  <span>{listings.length} result(s)</span>
                 )}
               </div>
 
@@ -182,11 +184,15 @@ export default function Listings() {
               {isError && (
                 <div className="listings-message listings-error">
                   <h3>Could not load listings</h3>
-                  <p>{error.message}</p>
+                  <p>
+                    {error.response?.data?.error ||
+                      error.message ||
+                      "Something went wrong."}
+                  </p>
                 </div>
               )}
 
-              {!isLoading && !isError && filteredListings.length === 0 && (
+              {!isLoading && !isError && listings.length === 0 && (
                 <div className="listings-message">
                   <h3>No properties found</h3>
                   <p>
@@ -196,9 +202,9 @@ export default function Listings() {
                 </div>
               )}
 
-              {!isLoading && !isError && filteredListings.length > 0 && (
+              {!isLoading && !isError && listings.length > 0 && (
                 <div className="listings-grid">
-                  {filteredListings.map((listing) => (
+                  {listings.map((listing) => (
                     <PropertyCard
                       key={listing.ListingID || listing.listingID}
                       listing={listing}

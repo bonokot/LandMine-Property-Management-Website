@@ -1,5 +1,9 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+
+import SearchAutocomplete from "../common/SearchAutocomplete";
+import { getListingSearchSuggestions } from "../../api/listingApi";
+
 import "../../styles/searchbar.css";
 
 const priceOptions = [
@@ -34,6 +38,13 @@ export default function SearchBar() {
     }));
   };
 
+  const handleLocationChange = (value) => {
+    setFilters((currentFilters) => ({
+      ...currentFilters,
+      location: value,
+    }));
+  };
+
   const handleSearch = (event) => {
     event.preventDefault();
 
@@ -50,11 +61,12 @@ export default function SearchBar() {
 
   return (
     <form className="search-bar" onSubmit={handleSearch}>
-      <input
-        type="text"
+      <SearchAutocomplete
         name="location"
         value={filters.location}
-        onChange={handleChange}
+        onChange={handleLocationChange}
+        onSelect={handleLocationChange}
+        fetchSuggestions={getListingSearchSuggestions}
         placeholder="Location"
       />
 

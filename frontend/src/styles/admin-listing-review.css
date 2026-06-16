@@ -50,7 +50,7 @@
 
 .admin-review-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
+  grid-template-columns: minmax(0, 1fr) 360px;
   gap: 1.5rem;
   align-items: start;
 }
@@ -60,12 +60,17 @@
   gap: 1.4rem;
 }
 
-.admin-review-gallery {
+.admin-review-gallery,
+.admin-review-card,
+.admin-review-message {
   background-color: var(--color-white);
   border: 1px solid var(--color-light-border);
   border-radius: var(--radius-xl);
-  padding: 1rem;
   box-shadow: var(--shadow-sm);
+}
+
+.admin-review-gallery {
+  padding: 1rem;
 }
 
 .admin-review-main-image {
@@ -112,11 +117,7 @@
 }
 
 .admin-review-card {
-  background-color: var(--color-white);
-  border: 1px solid var(--color-light-border);
-  border-radius: var(--radius-xl);
   padding: 1.4rem;
-  box-shadow: var(--shadow-sm);
 }
 
 .admin-review-card h2 {
@@ -257,6 +258,7 @@
 }
 
 .admin-review-seller p {
+  color: var(--color-gray);
   font-size: 0.9rem;
 }
 
@@ -273,6 +275,87 @@
 .admin-review-contact svg {
   color: var(--color-primary);
   flex-shrink: 0;
+}
+
+.admin-review-info-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  border-top: 1px solid var(--color-light-border);
+  padding: 0.8rem 0;
+}
+
+.admin-review-info-row:first-of-type {
+  border-top: none;
+  padding-top: 0;
+}
+
+.admin-review-info-row:last-child {
+  padding-bottom: 0;
+}
+
+.admin-review-info-row span {
+  color: var(--color-gray);
+  font-weight: 800;
+}
+
+.admin-review-info-row strong {
+  color: var(--color-primary);
+  text-align: right;
+}
+
+.admin-review-payment-summary {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-light-border);
+  border-radius: var(--radius-lg);
+  padding: 0.9rem;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.admin-review-payment-summary span {
+  color: var(--color-gray);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.admin-review-payment-summary strong {
+  display: block;
+  color: var(--color-primary);
+  font-size: 1.1rem;
+  margin-top: 0.2rem;
+}
+
+.review-payment-paid,
+.review-payment-unpaid {
+  border-radius: 999px;
+  padding: 0.38rem 0.7rem;
+  font-size: 0.78rem !important;
+  font-weight: 900 !important;
+  white-space: nowrap;
+}
+
+.review-payment-paid {
+  background-color: #e9f8ef;
+  color: #1f7a3f !important;
+}
+
+.review-payment-unpaid {
+  background-color: #ffe8e8;
+  color: #b00020 !important;
+}
+
+.admin-payment-note {
+  background-color: #fff4d6;
+  border: 1px solid #f0c36a;
+  color: #6f4a00 !important;
+  border-radius: var(--radius-md);
+  padding: 0.85rem;
+  margin-top: 0.9rem !important;
+  font-weight: 700;
 }
 
 .admin-review-checklist {
@@ -388,12 +471,8 @@
 }
 
 .admin-review-message {
-  background-color: var(--color-white);
-  border: 1px solid var(--color-light-border);
-  border-radius: var(--radius-xl);
   padding: 2.5rem;
   text-align: center;
-  box-shadow: var(--shadow-sm);
 }
 
 .admin-review-message h2 {
@@ -497,6 +576,29 @@
   overflow: hidden;
 }
 
+.admin-review-resubmission-box {
+  background-color: #e8f0ff;
+  border: 1px solid #b8cff8;
+  border-radius: var(--radius-xl);
+  padding: 1.2rem;
+  margin-bottom: 1.5rem;
+}
+
+.admin-review-resubmission-box h2 {
+  color: #1f4f99;
+  margin: 0 0 0.5rem;
+}
+
+.admin-review-resubmission-box p {
+  color: #264a78;
+  line-height: 1.6;
+  margin: 0.4rem 0 0;
+}
+
+.admin-review-resubmission-box strong {
+  color: #1f4f99;
+}
+
 @media (max-width: 1050px) {
   .admin-review-layout {
     grid-template-columns: 1fr;
@@ -562,27 +664,14 @@
   .property-map {
     height: 280px;
   }
-}
 
-.admin-review-resubmission-box {
-  background-color: #e8f0ff;
-  border: 1px solid #b8cff8;
-  border-radius: var(--radius-xl);
-  padding: 1.2rem;
-  margin-bottom: 1.5rem;
-}
+  .admin-review-info-row,
+  .admin-review-payment-summary {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 
-.admin-review-resubmission-box h2 {
-  color: #1f4f99;
-  margin: 0 0 0.5rem;
-}
-
-.admin-review-resubmission-box p {
-  color: #264a78;
-  line-height: 1.6;
-  margin: 0.4rem 0 0;
-}
-
-.admin-review-resubmission-box strong {
-  color: #1f4f99;
+  .admin-review-info-row strong {
+    text-align: left;
+  }
 }

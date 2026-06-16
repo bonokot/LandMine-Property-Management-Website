@@ -47,3 +47,31 @@ export const getAdminListingReviewDetails = async (listingId) => {
 
   return response.data;
 };
+
+export const getAdminListingTiers = async () => {
+  const response = await api.get("/admin/settings/listing-tiers", {
+    headers: getAuthHeader(),
+  });
+
+  return response.data;
+};
+
+export const updateAdminListingTier = async (tierId, tierData) => {
+  const response = await api.put(
+    `/admin/settings/listing-tiers/${tierId}`,
+    tierData,
+    {
+      headers: getAuthHeader(),
+    }
+  );
+
+  return response.data;
+};
+
+export const registerAdmin = async (adminData) => {
+  const response = await api.post("/admin/register-admin", adminData, {
+    headers: getAuthHeader(),
+  });
+
+  return response.data;
+};

@@ -1,7 +1,15 @@
-import ListingRepository from '../repositories/listingRepository.js';
-import { cleanupFilePaths } from '../utilities/fileCleanup.js';
+import ListingRepository from "../repositories/listingRepository.js";
+import { cleanupFilePaths } from "../utilities/fileCleanup.js";
 
 class ListingService {
+    static getUserId(user) {
+        return user?.userId || user?.UserID;
+    }
+
+    static getUserType(user) {
+        return user?.userType || user?.UserType;
+    }
+
     static parseIdArray(value) {
         if (!value) {
             return [];
@@ -38,7 +46,7 @@ class ListingService {
             return value;
         }
 
-        if (typeof value === 'string') {
+        if (typeof value === "string") {
             try {
                 const parsed = JSON.parse(value);
                 return Array.isArray(parsed) ? parsed : [];
@@ -51,7 +59,14 @@ class ListingService {
     }
 
     static async createListing(user, payload) {
-        const seller = await ListingRepository.getSellerByUserId(user.userId);
+        const userId = this.getUserId(user);
+        const userType = this.getUserType(user);
+
+        if (!user || userType !== "Seller") {
+            throw new Error("Only sellers are permitted to upload listings.");
+        }
+
+        const seller = await ListingRepository.getSellerByUserId(userId);
 
         if (!seller) {
             throw new Error("Only sellers are permitted to upload listings.");
@@ -155,8 +170,9 @@ class ListingService {
         }
 
         if (Amenities.length) {
-            const validAmenityCount =
-                await ListingRepository.countAmenitiesByIds(Amenities);
+            const validAmenityCount = await ListingRepository.countAmenitiesByIds(
+                Amenities
+            );
 
             if (validAmenityCount !== Amenities.length) {
                 throw new Error("Invalid amenities provided.");
@@ -187,6 +203,8 @@ class ListingService {
 
     static async getListings(query) {
         const {
+            search,
+            location,
             minPrice,
             maxPrice,
             bedrooms,
@@ -202,6 +220,7 @@ class ListingService {
         const safePage = Math.max(Number(page) || 1, 1);
 
         const filters = {
+            search: search || location || null,
             minPrice: minPrice ? Number(minPrice) : null,
             maxPrice: maxPrice ? Number(maxPrice) : null,
             bedrooms: bedrooms ? Number(bedrooms) : null,
@@ -217,8 +236,8 @@ class ListingService {
     }
 
     static async getSellerListings(user) {
-        const userId = user?.userId || user?.UserID;
-        const userType = user?.userType || user?.UserType;
+        const userId = this.getUserId(user);
+        const userType = this.getUserType(user);
 
         if (!user || userType !== "Seller") {
             throw new Error("Only sellers can view seller dashboard listings.");
@@ -235,18 +254,18 @@ class ListingService {
 
     static async getListing(listingId) {
         if (!listingId || isNaN(listingId)) {
-            throw new Error('The listing ID provided is invalid.');
+            throw new Error("The listing ID provided is invalid.");
         }
 
-        const listing = await ListingRepository.getListingBase(listingId);
+        const listing = await ListingRepository.getListingBase(Number(listingId));
 
         if (!listing) {
             return null;
         }
 
         const [media, amenities] = await Promise.all([
-            ListingRepository.getListingMedia(listingId),
-            ListingRepository.getListingAmenities(listingId)
+            ListingRepository.getListingMedia(Number(listingId)),
+            ListingRepository.getListingAmenities(Number(listingId))
         ]);
 
         return {
@@ -261,23 +280,28 @@ class ListingService {
             throw new Error("The listing ID provided is invalid.");
         }
 
-        const listing = await ListingRepository.getEditableListingBase(listingId);
+        const userId = this.getUserId(user);
+        const userType = this.getUserType(user);
+
+        if (!user || userType !== "Seller") {
+            throw new Error("Only sellers can edit listings.");
+        }
+
+        const listing = await ListingRepository.getEditableListingBase(
+            Number(listingId)
+        );
 
         if (!listing) {
             throw new Error("Listing could not be found.");
         }
 
-        if (listing.UserID !== user.userId) {
+        if (listing.UserID !== userId) {
             throw new Error("Unauthorized seller.");
         }
 
-        if (listing.Status === "Approved") {
-            throw new Error("Approved listings cannot be edited directly.");
-        }
-
         const [media, amenities] = await Promise.all([
-            ListingRepository.getListingMedia(listingId),
-            ListingRepository.getListingAmenities(listingId)
+            ListingRepository.getListingMedia(Number(listingId)),
+            ListingRepository.getListingAmenities(Number(listingId))
         ]);
 
         return {
@@ -292,27 +316,35 @@ class ListingService {
             throw new Error("The listing ID provided is invalid.");
         }
 
-        const listing = await ListingRepository.getListingToUpdate(listingId);
+        const userId = this.getUserId(user);
+        const userType = this.getUserType(user);
+
+        if (!user || userType !== "Seller") {
+            throw new Error("Only sellers can update listings.");
+        }
+
+        const listing = await ListingRepository.getListingToUpdate(
+            Number(listingId)
+        );
 
         if (!listing) {
             throw new Error("The listing was not found.");
         }
 
-        if (listing.UserID !== user.userId) {
+        if (listing.UserID !== userId) {
             throw new Error("Unauthorized seller.");
         }
-
-        if (listing.Status === "Approved") {
-            throw new Error("Approved listings cannot be edited directly.");
-        }
-
-        const isResubmission = listing.Status === "Rejected";
 
         const updatePayload = {
             ...payload
         };
 
-        updatePayload.IsResubmission = isResubmission;
+        const shouldReturnToPending =
+            listing.Status === "Approved" || listing.Status === "Rejected";
+
+        updatePayload.ShouldReturnToPending = shouldReturnToPending;
+        updatePayload.IsResubmission =
+            listing.Status === "Approved" || listing.Status === "Rejected";
 
         if (updatePayload.Title !== undefined && !updatePayload.Title.trim()) {
             throw new Error("Listing title is required.");
@@ -332,7 +364,10 @@ class ListingService {
             throw new Error("A valid listing price is required.");
         }
 
-        if (updatePayload.Address !== undefined && !updatePayload.Address.trim()) {
+        if (
+            updatePayload.Address !== undefined &&
+            !updatePayload.Address.trim()
+        ) {
             throw new Error("Listing address is required.");
         }
 
@@ -396,7 +431,10 @@ class ListingService {
             updatePayload.TierID = Number(updatePayload.TierID);
         }
 
-        if (updatePayload.AgencyID !== undefined && updatePayload.AgencyID !== "") {
+        if (
+            updatePayload.AgencyID !== undefined &&
+            updatePayload.AgencyID !== ""
+        ) {
             const agencyLink = await ListingRepository.getSellerAgencyLink(
                 listing.SellerID,
                 Number(updatePayload.AgencyID)
@@ -436,7 +474,9 @@ class ListingService {
 
         if (updatePayload.Longitude !== undefined) {
             updatePayload.Longitude =
-                updatePayload.Longitude === "" ? null : Number(updatePayload.Longitude);
+                updatePayload.Longitude === ""
+                    ? null
+                    : Number(updatePayload.Longitude);
         }
 
         if (updatePayload.NumBedrooms !== undefined) {
@@ -458,35 +498,50 @@ class ListingService {
 
         const oldMedia =
             updatePayload.Media !== undefined
-                ? await ListingRepository.getListingMedia(listingId)
+                ? await ListingRepository.getListingMedia(Number(listingId))
                 : [];
 
-        await ListingRepository.updateFullListing(listingId, updatePayload);
+        await ListingRepository.updateFullListing(Number(listingId), updatePayload);
 
         if (updatePayload.Media !== undefined && oldMedia.length) {
             await cleanupFilePaths(oldMedia.map((media) => media.Url));
         }
+
+        return {
+            message: shouldReturnToPending
+                ? "Listing updated and sent back for admin review."
+                : "Listing updated successfully."
+        };
     }
 
     static async deleteListing(listingId, user) {
         if (!listingId || isNaN(listingId)) {
-            throw new Error('The provided listing ID is invalid.');
+            throw new Error("The provided listing ID is invalid.");
         }
 
-        const listing = await ListingRepository.getListingToUpdate(listingId);
+        const userId = this.getUserId(user);
+        const userType = this.getUserType(user);
+
+        const listing = await ListingRepository.getListingToUpdate(
+            Number(listingId)
+        );
 
         if (!listing) {
-            throw new Error('The listing could not be found.');
+            throw new Error("The listing could not be found.");
         }
 
-        const isOwner = listing.UserID === user.userId;
-        const isAdmin = user.userType === 'Admin';
+        const isOwner = listing.UserID === userId;
+        const isAdmin = userType === "Admin";
 
         if (!isOwner && !isAdmin) {
-            throw new Error('Unauthorized user.');
+            throw new Error("Unauthorized user.");
         }
 
-        await ListingRepository.deleteListing(listingId);
+        await ListingRepository.deleteListing(Number(listingId));
+
+        return {
+            message: "Listing deleted successfully."
+        };
     }
 
     static async getAmenities() {
@@ -494,7 +549,14 @@ class ListingService {
     }
 
     static async getAllAgencies(user) {
-        const seller = await ListingRepository.getSellerByUserId(user.userId);
+        const userId = this.getUserId(user);
+        const userType = this.getUserType(user);
+
+        if (!user || userType !== "Seller") {
+            throw new Error("Only sellers can view agencies.");
+        }
+
+        const seller = await ListingRepository.getSellerByUserId(userId);
 
         if (!seller) {
             throw new Error("Only sellers can view agencies.");
@@ -504,7 +566,14 @@ class ListingService {
     }
 
     static async selectListingRepresentation(user, payload) {
-        const seller = await ListingRepository.getSellerByUserId(user.userId);
+        const userId = this.getUserId(user);
+        const userType = this.getUserType(user);
+
+        if (!user || userType !== "Seller") {
+            throw new Error("Only sellers can select listing representation.");
+        }
+
+        const seller = await ListingRepository.getSellerByUserId(userId);
 
         if (!seller) {
             throw new Error("Only sellers can select listing representation.");
@@ -556,23 +625,28 @@ class ListingService {
             throw new Error("Invalid listing ID.");
         }
 
-        if (!user || user.userType !== "Buyer") {
+        const userId = this.getUserId(user);
+        const userType = this.getUserType(user);
+
+        if (!user || userType !== "Buyer") {
             throw new Error("Only buyers can save properties.");
         }
 
-        const buyer = await ListingRepository.getBuyerByUserId(user.userId);
+        const buyer = await ListingRepository.getBuyerByUserId(userId);
 
         if (!buyer) {
             throw new Error("Buyer profile could not be found.");
         }
 
-        const listing = await ListingRepository.getApprovedListingById(listingId);
+        const listing = await ListingRepository.getApprovedListingById(
+            Number(listingId)
+        );
 
         if (!listing) {
             throw new Error("Only approved listings can be saved.");
         }
 
-        await ListingRepository.saveProperty(buyer.BuyerID, listingId);
+        await ListingRepository.saveProperty(buyer.BuyerID, Number(listingId));
 
         return {
             saved: true,
@@ -585,17 +659,20 @@ class ListingService {
             throw new Error("Invalid listing ID.");
         }
 
-        if (!user || user.userType !== "Buyer") {
+        const userId = this.getUserId(user);
+        const userType = this.getUserType(user);
+
+        if (!user || userType !== "Buyer") {
             throw new Error("Only buyers can remove saved properties.");
         }
 
-        const buyer = await ListingRepository.getBuyerByUserId(user.userId);
+        const buyer = await ListingRepository.getBuyerByUserId(userId);
 
         if (!buyer) {
             throw new Error("Buyer profile could not be found.");
         }
 
-        await ListingRepository.unsaveProperty(buyer.BuyerID, listingId);
+        await ListingRepository.unsaveProperty(buyer.BuyerID, Number(listingId));
 
         return {
             saved: false,
@@ -604,11 +681,14 @@ class ListingService {
     }
 
     static async getSavedProperties(user) {
-        if (!user || user.userType !== "Buyer") {
+        const userId = this.getUserId(user);
+        const userType = this.getUserType(user);
+
+        if (!user || userType !== "Buyer") {
             throw new Error("Only buyers can view saved properties.");
         }
 
-        const buyer = await ListingRepository.getBuyerByUserId(user.userId);
+        const buyer = await ListingRepository.getBuyerByUserId(userId);
 
         if (!buyer) {
             throw new Error("Buyer profile could not be found.");
@@ -622,13 +702,16 @@ class ListingService {
             throw new Error("Invalid listing ID.");
         }
 
-        if (!user || user.userType !== "Buyer") {
+        const userId = this.getUserId(user);
+        const userType = this.getUserType(user);
+
+        if (!user || userType !== "Buyer") {
             return {
                 saved: false
             };
         }
 
-        const buyer = await ListingRepository.getBuyerByUserId(user.userId);
+        const buyer = await ListingRepository.getBuyerByUserId(userId);
 
         if (!buyer) {
             return {
@@ -638,12 +721,173 @@ class ListingService {
 
         const saved = await ListingRepository.isPropertySaved(
             buyer.BuyerID,
-            listingId
+            Number(listingId)
         );
 
         return {
             saved
         };
+    }
+
+    static async updateAvailabilityStatus(listingId, availabilityStatus, user) {
+        const validStatuses = ["Available", "Sold"];
+
+        if (!listingId || isNaN(listingId)) {
+            throw new Error("Invalid listing ID.");
+        }
+
+        if (!validStatuses.includes(availabilityStatus)) {
+            throw new Error("Invalid availability status.");
+        }
+
+        const userId = this.getUserId(user);
+        const userType = this.getUserType(user);
+
+        if (!user || userType !== "Seller") {
+            throw new Error("Only sellers can update listing availability.");
+        }
+
+        const seller = await ListingRepository.getSellerByUserId(userId);
+
+        if (!seller) {
+            throw new Error("Seller profile could not be found.");
+        }
+
+        const updated = await ListingRepository.updateAvailabilityStatus(
+            Number(listingId),
+            seller.SellerID,
+            availabilityStatus
+        );
+
+        if (!updated) {
+            throw new Error("Listing not found or you are not allowed to update it.");
+        }
+
+        return {
+            message: `Listing marked as ${availabilityStatus}.`
+        };
+    }
+
+    static async removeListing(listingId, user) {
+        if (!listingId || isNaN(listingId)) {
+            throw new Error("Invalid listing ID.");
+        }
+
+        const userId = this.getUserId(user);
+        const userType = this.getUserType(user);
+
+        if (!user || userType !== "Seller") {
+            throw new Error("Only sellers can remove listings.");
+        }
+
+        const seller = await ListingRepository.getSellerByUserId(userId);
+
+        if (!seller) {
+            throw new Error("Seller profile could not be found.");
+        }
+
+        const removed = await ListingRepository.softDeleteListing(
+            Number(listingId),
+            seller.SellerID
+        );
+
+        if (!removed) {
+            throw new Error("Listing not found or you are not allowed to remove it.");
+        }
+
+        return {
+            message: "Listing removed successfully."
+        };
+    }
+
+    static async getListingsForComparison(idsQuery) {
+        const listingIds = this.parseIdArray(idsQuery);
+
+        if (!listingIds.length) {
+            throw new Error("Please provide listings to compare.");
+        }
+
+        if (listingIds.length > 3) {
+            throw new Error("You can compare a maximum of 3 properties.");
+        }
+
+        const uniqueListingIds = [...new Set(listingIds)];
+
+        const listings = await ListingRepository.getListingsForComparison(
+            uniqueListingIds
+        );
+
+        const listingsWithDetails = await Promise.all(
+            listings.map(async (listing) => {
+                const amenities = await ListingRepository.getListingAmenities(
+                    listing.ListingID
+                );
+
+                return {
+                    ...listing,
+                    Amenities: amenities
+                };
+            })
+        );
+
+        return listingsWithDetails;
+    }
+
+    static extractLocationSuggestion(address, searchTerm) {
+        if (!address) {
+            return null;
+        }
+
+        const searchValue = searchTerm.toLowerCase();
+
+        const addressParts = address
+            .split(",")
+            .map((part) => part.trim())
+            .filter(Boolean);
+
+        const matchingPart = addressParts.find((part) =>
+            part.toLowerCase().includes(searchValue)
+        );
+
+        if (matchingPart) {
+            return matchingPart;
+        }
+
+        return null;
+    }
+
+    static async getSearchSuggestions(query) {
+        const searchTerm = query?.trim();
+
+        if (!searchTerm || searchTerm.length < 2) {
+            return [];
+        }
+
+        const rows = await ListingRepository.getSearchSuggestionCandidates(
+            searchTerm
+        );
+
+        const uniqueSuggestions = [];
+
+        rows.forEach((row) => {
+            const suggestion = this.extractLocationSuggestion(
+                row.Address,
+                searchTerm
+            );
+
+            if (
+                suggestion &&
+                !uniqueSuggestions.some(
+                    (item) => item.toLowerCase() === suggestion.toLowerCase()
+                )
+            ) {
+                uniqueSuggestions.push(suggestion);
+            }
+        });
+
+        return uniqueSuggestions.slice(0, 8).map((suggestion) => ({
+            Suggestion: suggestion
+        }));
     }
 }
 

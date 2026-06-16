@@ -244,4 +244,63 @@ export default class ListingController {
             });
         }
     }
+
+    static async updateAvailabilityStatus(req, res) {
+        try {
+            const result = await ListingService.updateAvailabilityStatus(
+                req.params.id,
+                req.body.availabilityStatus,
+                req.user
+            );
+
+            res.json(result);
+        } catch (err) {
+            res.status(400).json({
+                error: err.message
+            });
+        }
+    }
+
+    static async removeListing(req, res) {
+        try {
+            const result = await ListingService.removeListing(
+                req.params.id,
+                req.user
+            );
+
+            res.json(result);
+        } catch (err) {
+            res.status(400).json({
+                error: err.message
+            });
+        }
+    }
+
+    static async compareListings(req, res) {
+        try {
+            const listings = await ListingService.getListingsForComparison(
+                req.query.ids
+            );
+
+            res.json(listings);
+        } catch (err) {
+            res.status(400).json({
+                error: err.message
+            });
+        }
+    }
+
+    static async getSearchSuggestions(req, res) {
+        try {
+            const suggestions = await ListingService.getSearchSuggestions(
+                req.query.q
+            );
+
+            res.json(suggestions);
+        } catch (err) {
+            res.status(400).json({
+                error: err.message
+            });
+        }
+    }
 }

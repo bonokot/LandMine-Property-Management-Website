@@ -1,5 +1,8 @@
 import { useState } from "react";
 
+import SearchAutocomplete from "../common/SearchAutocomplete";
+import { getListingSearchSuggestions } from "../../api/listingApi";
+
 const priceOptions = [
   { label: "R 250 000", value: 250000 },
   { label: "R 500 000", value: 500000 },
@@ -18,6 +21,7 @@ export default function ListingsFilters({
   amenities,
   isLoadingAmenities,
   onChange,
+  onLocationChange,
   onAmenityChange,
   onSubmit,
   onClear,
@@ -37,12 +41,14 @@ export default function ListingsFilters({
         <div className="filters-basic">
           <div className="filter-group">
             <label htmlFor="location">Location</label>
-            <input
+
+            <SearchAutocomplete
               id="location"
-              type="text"
               name="location"
               value={filters.location}
-              onChange={onChange}
+              onChange={onLocationChange}
+              onSelect={onLocationChange}
+              fetchSuggestions={getListingSearchSuggestions}
               placeholder="e.g. Sandton, Midrand"
             />
           </div>
@@ -159,6 +165,7 @@ export default function ListingsFilters({
                 <option value="4">4+</option>
               </select>
             </div>
+
             <div className="filter-group amenities-filter-group">
               <label>Amenities</label>
 

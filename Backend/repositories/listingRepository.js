@@ -176,85 +176,104 @@ class ListingRepository {
         }
     }
 
-    static async getListings(filters) {
+    static async getListings(filters = {}) {
         const conditions = [
             `pl.Status = 'Approved'`,
-            `pl.IsDeleted = FALSE`,
-            `p.PaymentStatus = 'Paid'`
+            `p.PaymentStatus = 'Paid'`,
+            `pl.AvailabilityStatus = 'Available'`,
+            `pl.IsDeleted = FALSE`
         ];
 
-        const values = [];
+        const queryParams = [];
 
-        if (filters.minPrice) {
+        const safeLimit = Number.isInteger(Number(filters.limit))
+            ? Number(filters.limit)
+            : 20;
+
+        const safeOffset = Number.isInteger(Number(filters.offset))
+            ? Number(filters.offset)
+            : 0;
+
+        if (filters.search && filters.search.trim()) {
+            conditions.push(`LOWER(pl.Address) LIKE LOWER(?)`);
+            queryParams.push(`%${filters.search.trim()}%`);
+        }
+
+        if (filters.minPrice !== null && filters.minPrice !== undefined) {
             conditions.push(`pl.Price >= ?`);
-            values.push(filters.minPrice);
+            queryParams.push(Number(filters.minPrice));
         }
 
-        if (filters.maxPrice) {
+        if (filters.maxPrice !== null && filters.maxPrice !== undefined) {
             conditions.push(`pl.Price <= ?`);
-            values.push(filters.maxPrice);
+            queryParams.push(Number(filters.maxPrice));
         }
 
-        if (filters.bedrooms) {
-            conditions.push(`pl.NumBedrooms = ?`);
-            values.push(filters.bedrooms);
+        if (filters.bedrooms !== null && filters.bedrooms !== undefined) {
+            conditions.push(`pl.NumBedrooms >= ?`);
+            queryParams.push(Number(filters.bedrooms));
         }
 
-        if (filters.bathrooms) {
-            conditions.push(`pl.NumBathrooms = ?`);
-            values.push(filters.bathrooms);
+        if (filters.bathrooms !== null && filters.bathrooms !== undefined) {
+            conditions.push(`pl.NumBathrooms >= ?`);
+            queryParams.push(Number(filters.bathrooms));
         }
 
-        if (filters.parkings) {
-            conditions.push(`pl.NumParkings = ?`);
-            values.push(filters.parkings);
+        if (filters.parkings !== null && filters.parkings !== undefined) {
+            conditions.push(`pl.NumParkings >= ?`);
+            queryParams.push(Number(filters.parkings));
         }
 
         if (filters.propertyType) {
             conditions.push(`pl.PropertyType = ?`);
-            values.push(filters.propertyType);
+            queryParams.push(filters.propertyType);
         }
 
         if (filters.amenities && filters.amenities.length > 0) {
             const amenityPlaceholders = filters.amenities
-                .map(() => '?')
-                .join(',');
+                .map(() => "?")
+                .join(",");
 
             conditions.push(`
                 pl.ListingID IN (
-                    SELECT paFilter.ListingID
-                    FROM PropertyAmenity paFilter
-                    WHERE paFilter.AmenityID IN (${amenityPlaceholders})
-                    GROUP BY paFilter.ListingID
-                    HAVING COUNT(DISTINCT paFilter.AmenityID) = ?
+                    SELECT ListingID
+                    FROM PropertyAmenity
+                    WHERE AmenityID IN (${amenityPlaceholders})
+                    GROUP BY ListingID
+                    HAVING COUNT(DISTINCT AmenityID) = ?
                 )
             `);
 
-            values.push(...filters.amenities, filters.amenities.length);
+            queryParams.push(...filters.amenities.map(Number));
+            queryParams.push(filters.amenities.length);
         }
 
-        const whereClause = `WHERE ${conditions.join(' AND ')}`;
-
         const query = `
-            SELECT 
+            SELECT
                 pl.ListingID,
                 pl.Title,
                 pl.Description,
                 pl.Price,
                 pl.Address,
                 pl.PropertyType,
+                pl.Latitude,
+                pl.Longitude,
                 pl.NumBedrooms,
                 pl.NumBathrooms,
                 pl.NumParkings,
                 pl.Status,
+                pl.AvailabilityStatus,
                 pl.CreatedDate,
 
                 lt.Name AS TierName,
                 lt.Featured AS IsFeatured,
 
+                p.PaymentID,
+                p.PaymentStatus,
+
                 m.Url AS PrimaryImage,
 
-                COALESCE(amenityData.Amenities, JSON_ARRAY()) AS Amenities
+                COALESCE(amenityData.AmenityCount, 0) AS AmenityCount
 
             FROM PropertyListing pl
 
@@ -270,30 +289,24 @@ class ListingRepository {
 
             LEFT JOIN (
                 SELECT
-                    pa.ListingID,
-                    JSON_ARRAYAGG(
-                        JSON_OBJECT(
-                            'AmenityID', a.AmenityID,
-                            'Name', a.Name
-                        )
-                    ) AS Amenities
-                FROM PropertyAmenity pa
-                INNER JOIN Amenity a
-                    ON pa.AmenityID = a.AmenityID
-                GROUP BY pa.ListingID
+                    ListingID,
+                    COUNT(*) AS AmenityCount
+                FROM PropertyAmenity
+                GROUP BY ListingID
             ) amenityData
                 ON pl.ListingID = amenityData.ListingID
 
-            ${whereClause}
+            WHERE ${conditions.join(" AND ")}
 
-            ORDER BY lt.Featured DESC, pl.CreatedDate DESC
+            ORDER BY
+                lt.Featured DESC,
+                pl.CreatedDate DESC
 
-            LIMIT ? OFFSET ?
+            LIMIT ${safeLimit}
+            OFFSET ${safeOffset}
         `;
 
-        values.push(filters.limit, filters.offset);
-
-        const [rows] = await db.query(query, values);
+        const [rows] = await db.execute(query, queryParams);
 
         return rows;
     }
@@ -353,6 +366,7 @@ class ListingRepository {
             AND pl.Status = 'Approved'
             AND pl.IsDeleted = FALSE
             AND p.PaymentStatus = 'Paid'
+            AND pl.AvailabilityStatus = 'Available'
         `;
 
         const [rows] = await db.execute(query, [listingId]);
@@ -601,6 +615,7 @@ class ListingRepository {
                 pl.NumBathrooms,
                 pl.NumParkings,
                 pl.Status,
+                pl.AvailabilityStatus,
                 pl.CreatedDate,
                 pl.RejectionReason,
 
@@ -874,6 +889,125 @@ class ListingRepository {
         const [rows] = await db.execute(query, [listingId]);
 
         return rows[0] || null;
+    }
+
+    static async updateAvailabilityStatus(listingId, sellerId, availabilityStatus) {
+        const query = `
+            UPDATE PropertyListing
+            SET AvailabilityStatus = ?
+            WHERE ListingID = ?
+            AND SellerID = ?
+            AND IsDeleted = FALSE
+        `;
+
+        const [result] = await db.execute(query, [
+            availabilityStatus,
+            listingId,
+            sellerId
+        ]);
+
+        return result.affectedRows > 0;
+    }
+
+    static async softDeleteListing(listingId, sellerId) {
+        const query = `
+            UPDATE PropertyListing
+            SET
+                IsDeleted = TRUE,
+                DeletedAt = NOW()
+            WHERE ListingID = ?
+            AND SellerID = ?
+            AND IsDeleted = FALSE
+        `;
+
+        const [result] = await db.execute(query, [
+            listingId,
+            sellerId
+        ]);
+
+        return result.affectedRows > 0;
+    }
+
+    static async getListingsForComparison(listingIds) {
+        const placeholders = listingIds.map(() => "?").join(",");
+
+        const query = `
+            SELECT
+                pl.ListingID,
+                pl.Title,
+                pl.Description,
+                pl.Price,
+                pl.Address,
+                pl.PropertyType,
+                pl.Latitude,
+                pl.Longitude,
+                pl.NumBedrooms,
+                pl.NumBathrooms,
+                pl.NumParkings,
+                pl.Status,
+                pl.AvailabilityStatus,
+                pl.CreatedDate,
+
+                lt.Name AS TierName,
+                lt.Featured AS IsFeatured,
+
+                p.PaymentStatus,
+
+                m.Url AS PrimaryImage
+
+            FROM PropertyListing pl
+
+            INNER JOIN ListingTier lt
+                ON pl.TierID = lt.TierID
+
+            INNER JOIN Payment p
+                ON pl.ListingID = p.ListingID
+
+            LEFT JOIN Media m
+                ON pl.ListingID = m.ListingID
+                AND m.IsPrimary = TRUE
+
+            WHERE pl.ListingID IN (${placeholders})
+            AND pl.Status = 'Approved'
+            AND p.PaymentStatus = 'Paid'
+            AND pl.AvailabilityStatus = 'Available'
+            AND pl.IsDeleted = FALSE
+
+            ORDER BY FIELD(pl.ListingID, ${placeholders})
+        `;
+
+        const [rows] = await db.execute(query, [
+            ...listingIds,
+            ...listingIds
+        ]);
+
+        return rows;
+    }
+
+    static async getSearchSuggestionCandidates(searchTerm) {
+        const likeTerm = `%${searchTerm}%`;
+
+        const query = `
+            SELECT DISTINCT
+                pl.Address
+            FROM PropertyListing pl
+
+            INNER JOIN Payment p
+                ON pl.ListingID = p.ListingID
+
+            WHERE pl.Status = 'Approved'
+            AND p.PaymentStatus = 'Paid'
+            AND pl.AvailabilityStatus = 'Available'
+            AND pl.IsDeleted = FALSE
+            AND LOWER(pl.Address) LIKE LOWER(?)
+
+            ORDER BY pl.Address ASC
+            LIMIT 30
+        `;
+
+        const [rows] = await db.execute(query, [likeTerm]);
+
+        return rows;
     }
 }
 

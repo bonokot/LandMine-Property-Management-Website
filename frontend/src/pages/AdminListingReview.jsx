@@ -1,12 +1,22 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { FiArrowLeft, FiMapPin, FiMail, FiPhone, FiUser } from "react-icons/fi";
+import {
+  FiArrowLeft,
+  FiMapPin,
+  FiMail,
+  FiPhone,
+  FiUser,
+} from "react-icons/fi";
 import { MdBed, MdBathtub, MdDirectionsCar } from "react-icons/md";
 
 import MainLayout from "../layouts/MainLayout";
 import PropertyMap from "../components/maps/PropertyMap";
-import {approveListing, getAdminListingReviewDetails, rejectListing,} from "../api/adminApi";
+import {
+  approveListing,
+  getAdminListingReviewDetails,
+  rejectListing,
+} from "../api/adminApi";
 import { formatRand } from "../utilities/formatCurrency";
 import { getImageUrl } from "../utilities/getImageUrl";
 
@@ -32,7 +42,7 @@ export default function AdminListingReview() {
     "Bedrooms, bathrooms, and parking values look consistent",
     "Amenities selected are reasonable for the listing",
     "Seller or agency contact details are available",
-    ];
+  ];
 
   const {
     data: listing,
@@ -106,7 +116,11 @@ export default function AdminListingReview() {
           <div className="container">
             <div className="admin-review-message error">
               <h2>Could not load listing</h2>
-              <p>{error.message}</p>
+              <p>
+                {error?.response?.data?.error ||
+                  error?.message ||
+                  "Something went wrong while loading this listing."}
+              </p>
               <Link to="/admin/dashboard">Back to dashboard</Link>
             </div>
           </div>
@@ -115,16 +129,19 @@ export default function AdminListingReview() {
     );
   }
 
-  const media = listing.Media || [];
-  const amenities = listing.Amenities || [];
+  const media = listing?.Media || [];
+  const amenities = listing?.Amenities || [];
 
   const activeImage = getImageUrl(
-    media[activeImageIndex]?.Url || listing.PrimaryImage
+    media[activeImageIndex]?.Url || listing?.PrimaryImage
   );
 
-  const sellerName = `${listing.FirstName || ""} ${
-    listing.Surname || ""
+  const sellerName = `${listing?.FirstName || ""} ${
+    listing?.Surname || ""
   }`.trim();
+
+  const paymentStatus = listing?.PaymentStatus || "Not Paid";
+  const paymentAmount = listing?.PaymentAmount || listing?.TierPrice || 0;
 
   return (
     <MainLayout>
@@ -156,8 +173,8 @@ export default function AdminListingReview() {
             <div className="admin-review-resubmission-box">
               <h2>Resubmitted Listing</h2>
               <p>
-                This listing was previously rejected and has been edited by the seller for
-                another review.
+                This listing was previously rejected and has been edited by the
+                seller for another review.
               </p>
 
               {listing.LastRejectedReason && (
@@ -189,7 +206,10 @@ export default function AdminListingReview() {
                         }
                         onClick={() => setActiveImageIndex(index)}
                       >
-                        <img src={getImageUrl(item.Url)} alt="" />
+                        <img
+                          src={getImageUrl(item.Url || item.url)}
+                          alt={`Listing thumbnail ${index + 1}`}
+                        />
                       </button>
                     ))}
                   </div>
@@ -216,10 +236,12 @@ export default function AdminListingReview() {
                     <MdBed />
                     {listing.NumBedrooms} Bedrooms
                   </span>
+
                   <span>
                     <MdBathtub />
                     {listing.NumBathrooms} Bathrooms
                   </span>
+
                   <span>
                     <MdDirectionsCar />
                     {listing.NumParkings} Parking
@@ -267,33 +289,92 @@ export default function AdminListingReview() {
 
                   <div>
                     <h3>{sellerName || "Seller"}</h3>
-                    <p>Seller ID: {listing.SellerID}</p>
+                    <p>{listing.AgencyName || "Independent Seller"}</p>
                   </div>
                 </div>
 
                 <div className="admin-review-contact">
                   <FiMail />
-                  <span>{listing.Email}</span>
+                  <span>{listing.Email || "Email unavailable"}</span>
                 </div>
 
                 <div className="admin-review-contact">
                   <FiPhone />
-                  <span>{listing.PhoneNumber}</span>
+                  <span>{listing.PhoneNumber || "Phone unavailable"}</span>
                 </div>
               </div>
 
               <div className="admin-review-card">
                 <h2>Listing Package</h2>
-                <p>
-                  <strong>Tier:</strong> {listing.TierName}
-                </p>
-                <p>
-                  <strong>Featured:</strong>{" "}
-                  {listing.IsFeatured ? "Yes" : "No"}
-                </p>
-                <p>
-                  <strong>Duration:</strong> {listing.Duration} days
-                </p>
+
+                <div className="admin-review-info-row">
+                  <span>Tier</span>
+                  <strong>{listing.TierName || "Unavailable"}</strong>
+                </div>
+
+                <div className="admin-review-info-row">
+                  <span>Featured</span>
+                  <strong>{listing.IsFeatured ? "Yes" : "No"}</strong>
+                </div>
+
+                <div className="admin-review-info-row">
+                  <span>Duration</span>
+                  <strong>{listing.Duration || 0} days</strong>
+                </div>
+              </div>
+
+              <div className="admin-review-card">
+                <h2>Payment Details</h2>
+
+                <div className="admin-review-payment-summary">
+                  <div>
+                    <span>Amount</span>
+                    <strong>{formatRand(paymentAmount)}</strong>
+                  </div>
+
+                  <span
+                    className={
+                      paymentStatus === "Paid"
+                        ? "review-payment-paid"
+                        : "review-payment-unpaid"
+                    }
+                  >
+                    {paymentStatus}
+                  </span>
+                </div>
+
+                <div className="admin-review-info-row">
+                  <span>Payment ID</span>
+                  <strong>{listing.PaymentID || "Unavailable"}</strong>
+                </div>
+
+                <div className="admin-review-info-row">
+                  <span>Listing Tier</span>
+                  <strong>{listing.TierName || "Unavailable"}</strong>
+                </div>
+
+                {listing.PaymentDate && (
+                  <div className="admin-review-info-row">
+                    <span>Payment Date</span>
+                    <strong>
+                      {new Date(listing.PaymentDate).toLocaleDateString(
+                        "en-ZA",
+                        {
+                          year: "numeric",
+                          month: "long",
+                          day: "numeric",
+                        }
+                      )}
+                    </strong>
+                  </div>
+                )}
+
+                {paymentStatus !== "Paid" && (
+                  <p className="admin-payment-note">
+                    Admin approval is allowed, but this listing will only become
+                    public after the seller completes payment.
+                  </p>
+                )}
               </div>
 
               {listing.AgencyName && (
@@ -311,20 +392,21 @@ export default function AdminListingReview() {
                 <h2>Review Checklist</h2>
 
                 <ul className="admin-review-checklist">
-                    {reviewChecklist.map((item) => (
+                  {reviewChecklist.map((item) => (
                     <li key={item}>
-                        <span>✓</span>
-                        {item}
+                      <span>✓</span>
+                      {item}
                     </li>
-                    ))}
+                  ))}
                 </ul>
-               </div>
+              </div>
 
               <div className="admin-review-decision-card">
                 <h2>Decision</h2>
                 <p>
-                  Approve the listing to make it visible publicly, or reject it
-                  with a clear reason for the seller.
+                  Approve the listing if the content is acceptable. If payment
+                  is still outstanding, the listing will remain hidden publicly
+                  until the seller pays.
                 </p>
 
                 <button
@@ -333,7 +415,9 @@ export default function AdminListingReview() {
                   disabled={approveMutation.isPending}
                   onClick={() => approveMutation.mutate(id)}
                 >
-                  {approveMutation.isPending ? "Approving..." : "Approve Listing"}
+                  {approveMutation.isPending
+                    ? "Approving..."
+                    : "Approve Listing"}
                 </button>
 
                 <button

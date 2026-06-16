@@ -14,6 +14,11 @@ import BuyerDashboard from "../pages/BuyerDashboard";
 import SellerInquiries from "../pages/SellerInquiries";
 import EditListing from "../pages/EditListing";
 import MockPaygate from "../pages/MockPaygate";
+import AdminSettings from "../pages/AdminSettings";
+import CompareProperties from "../pages/CompareProperties";
+import RegisterAdmin from "../pages/RegisterAdmin";
+import About from "../pages/About";
+import Contact from "../pages/Contact";
 
 function PlaceholderPage({ title }) {
   return (
@@ -33,15 +38,15 @@ export default function AppRoutes() {
       <Route path="/listings" element={<Listings/>}/>
       <Route path="/listings/:id" element={<PropertyDetails/>}/>
 
-      <Route path="/about" element={<PlaceholderPage title="About LandMine"/>}/>
-      <Route path="/contact" element={<PlaceholderPage title="Contact Us"/>}/>
+      <Route path="/about" element={<About/>}/>
+      <Route path="/contact" element={<Contact/>}/>
       <Route path="/login" element={<Login/>}/>
       <Route path="/register" element={<Register/>}/>
       <Route
         path="/seller/dashboard"
         element={
           <ProtectedRoute allowedRoles={["Seller"]}>
-            <SellerDashboard />
+            <SellerDashboard/>
           </ProtectedRoute>
         }
       />
@@ -49,7 +54,7 @@ export default function AppRoutes() {
         path="/seller/listings/create"
         element={
           <ProtectedRoute allowedRoles={["Seller"]}>
-            <CreateListing />
+            <CreateListing/>
           </ProtectedRoute>
         }
       />
@@ -57,7 +62,7 @@ export default function AppRoutes() {
         path="/admin/dashboard"
         element={
           <ProtectedRoute allowedRoles={["Admin"]}>
-            <AdminDashboard />
+            <AdminDashboard/>
           </ProtectedRoute>
         }
       />
@@ -65,7 +70,7 @@ export default function AppRoutes() {
         path="/admin/listings/:id/review"
         element={
           <ProtectedRoute allowedRoles={["Admin"]}>
-            <AdminListingReview />
+            <AdminListingReview/>
           </ProtectedRoute>
         }
       />
@@ -73,7 +78,7 @@ export default function AppRoutes() {
         path="/seller/listings/representation"
         element={
           <ProtectedRoute allowedRoles={["Seller"]}>
-            <ListingRepresentation />
+            <ListingRepresentation/>
           </ProtectedRoute>
         }
       />
@@ -81,7 +86,7 @@ export default function AppRoutes() {
         path="/buyer/dashboard"
         element={
           <ProtectedRoute allowedRoles={["Buyer"]}>
-            <BuyerDashboard />
+            <BuyerDashboard/>
           </ProtectedRoute>
         }
       />
@@ -89,7 +94,7 @@ export default function AppRoutes() {
         path="/seller/inquiries"
         element={
           <ProtectedRoute allowedRoles={["Seller"]}>
-            <SellerInquiries />
+            <SellerInquiries/>
           </ProtectedRoute>
         }
       />
@@ -97,7 +102,7 @@ export default function AppRoutes() {
         path="/seller/listings/:id/edit"
         element={
           <ProtectedRoute allowedRoles={["Seller"]}>
-            <EditListing />
+            <EditListing/>
           </ProtectedRoute>
         }
       />
@@ -105,7 +110,24 @@ export default function AppRoutes() {
         path="/seller/payments/:paymentId/pay"
         element={
           <ProtectedRoute allowedRoles={["Seller"]}>
-            <MockPaygate />
+            <MockPaygate/>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/settings"
+        element={
+          <ProtectedRoute allowedRoles={["Admin"]}>
+            <AdminSettings/>
+          </ProtectedRoute>
+        }
+      />
+      <Route path="/compare" element={<CompareProperties/>}/>
+      <Route
+        path="/admin/register-admin"
+        element={
+          <ProtectedRoute allowedRoles={["Admin"]}>
+            <RegisterAdmin/>
           </ProtectedRoute>
         }
       />

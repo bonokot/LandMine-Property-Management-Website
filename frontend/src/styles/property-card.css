@@ -214,3 +214,18 @@ with wrap allowing them to move to the next line on smaller screens*/
   background-color: var(--color-primary);
   color: var(--color-white);
 }
+
+.compare-property-btn {
+  border: 1px solid var(--color-primary);
+  background-color: var(--color-white);
+  color: var(--color-primary);
+  border-radius: var(--radius-md);
+  padding: 0.75rem 0.9rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.compare-property-btn:hover {
+  background-color: var(--color-primary);
+  color: var(--color-white);
+}

@@ -1,0 +1,224 @@
+.admin-settings-page {
+  background-color: var(--color-background);
+  padding: 8rem 0 5rem;
+  min-height: 100vh;
+}
+
+.admin-settings-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--color-primary);
+  font-weight: 900;
+  margin-bottom: 1.5rem;
+}
+
+.admin-settings-back:hover {
+  color: var(--color-secondary);
+}
+
+.admin-settings-header {
+  margin-bottom: 2rem;
+}
+
+.admin-settings-header h1 {
+  color: var(--color-primary);
+  font-size: clamp(2.2rem, 4vw, 3.3rem);
+  margin: 0 0 0.7rem;
+}
+
+.admin-settings-header p {
+  color: var(--color-gray);
+  line-height: 1.7;
+  max-width: 720px;
+  margin: 0;
+}
+
+.admin-settings-card {
+  background-color: var(--color-white);
+  border: 1px solid var(--color-light-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+  padding: 1.4rem;
+}
+
+.admin-settings-card.error h2,
+.admin-settings-card.error p {
+  color: #b00020;
+}
+
+.admin-settings-card-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+}
+
+.admin-settings-card-header h2 {
+  color: var(--color-primary);
+  margin: 0 0 0.4rem;
+}
+
+.admin-settings-card-header p {
+  color: var(--color-gray);
+  line-height: 1.6;
+  margin: 0;
+}
+
+.admin-settings-alert {
+  background-color: #ffe8e8;
+  color: #b00020;
+  border: 1px solid #f5b5b5;
+  border-radius: var(--radius-md);
+  padding: 0.95rem 1rem;
+  margin-bottom: 1rem;
+  font-weight: 800;
+}
+
+.admin-tier-table-wrapper {
+  overflow-x: auto;
+}
+
+.admin-tier-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 720px;
+}
+
+.admin-tier-table th,
+.admin-tier-table td {
+  text-align: left;
+  padding: 1rem;
+  border-bottom: 1px solid var(--color-light-border);
+  vertical-align: middle;
+}
+
+.admin-tier-table th {
+  color: var(--color-primary);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.admin-tier-table td {
+  color: var(--color-gray);
+  font-weight: 700;
+}
+
+.admin-tier-table td strong {
+  color: var(--color-primary);
+}
+
+.admin-tier-table input[type="number"],
+.admin-tier-table input:not([type]) {
+  width: 100%;
+  border: 1px solid var(--color-light-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  padding: 0.75rem;
+  font-family: inherit;
+  outline: none;
+}
+
+.admin-tier-table input:focus {
+  border-color: var(--color-secondary);
+  background-color: var(--color-white);
+  box-shadow: 0 0 0 3px rgba(139, 112, 87, 0.16);
+}
+
+.admin-settings-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--color-primary);
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.settings-badge {
+  display: inline-flex;
+  border-radius: 999px;
+  padding: 0.4rem 0.7rem;
+  font-size: 0.78rem;
+  font-weight: 900;
+}
+
+.settings-badge.featured {
+  background-color: #e9f8ef;
+  color: #1f7a3f;
+}
+
+.settings-badge.muted {
+  background-color: #f2efeb;
+  color: var(--color-gray);
+}
+
+.admin-tier-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.edit-tier-btn,
+.save-tier-btn,
+.cancel-tier-btn {
+  border: none;
+  border-radius: var(--radius-md);
+  padding: 0.7rem 0.9rem;
+  font-weight: 900;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.edit-tier-btn {
+  background-color: var(--color-primary);
+  color: var(--color-white);
+}
+
+.save-tier-btn {
+  background-color: #1f7a3f;
+  color: white;
+}
+
+.cancel-tier-btn {
+  background-color: var(--color-surface);
+  color: var(--color-primary);
+  border: 1px solid var(--color-light-border);
+}
+
+.edit-tier-btn:hover,
+.save-tier-btn:hover,
+.cancel-tier-btn:hover {
+  transform: translateY(-1px);
+}
+
+.edit-tier-btn:disabled,
+.save-tier-btn:disabled,
+.cancel-tier-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.admin-settings-note {
+  background-color: #fff4d6;
+  border: 1px solid #f0c36a;
+  color: #6f4a00;
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1rem;
+  line-height: 1.6;
+  font-weight: 700;
+  margin: 1rem 0 0;
+}
+
+@media (max-width: 768px) {
+  .admin-settings-page {
+    padding-top: 7rem;
+  }
+
+  .admin-settings-card {
+    padding: 1rem;
+  }
+}

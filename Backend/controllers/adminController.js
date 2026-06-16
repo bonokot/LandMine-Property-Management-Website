@@ -64,4 +64,44 @@ export default class AdminController {
             });
         }
     }
+
+    static async getListingTiers(req, res) {
+        try {
+            const tiers = await AdminService.getListingTiers(req.user);
+
+            res.json(tiers);
+        } catch (err) {
+            res.status(403).json({
+                error: err.message,
+            });
+        }
+    }
+
+    static async updateListingTier(req, res) {
+        try {
+            const result = await AdminService.updateListingTier(
+                req.params.id,
+                req.body,
+                req.user
+            );
+
+            res.json(result);
+        } catch (err) {
+            res.status(400).json({
+                error: err.message,
+            });
+        }
+    }
+
+    static async registerAdmin(req, res) {
+        try {
+            const result = await AdminService.registerAdmin(req.body, req.user);
+
+            res.status(201).json(result);
+        } catch (err) {
+            res.status(400).json({
+                error: err.message,
+            });
+        }
+    }
 }

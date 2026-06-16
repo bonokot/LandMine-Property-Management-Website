@@ -82,13 +82,30 @@ export default function AdminDashboard() {
     <MainLayout>
       <section className="admin-dashboard-page">
         <div className="container">
+          <div className="admin-tools-panel">
+            <div className="admin-tools-copy">
+              <p className="admin-tools-label">Admin Tools</p>
+              <h2>Platform Management</h2>
+              <p>Manage system settings and internal admin access.</p>
+            </div>
+
+            <div className="admin-tools-actions">
+              <Link to="/admin/settings" className="admin-tool-btn">
+                System Settings
+              </Link>
+
+              <Link to="/admin/register-admin" className="admin-tool-btn secondary">
+                Register Admin
+              </Link>
+            </div>
+          </div>
+
           <div className="admin-dashboard-header">
             <div>
               <p className="section-label">Admin Dashboard</p>
               <h1>Listing Approvals</h1>
               <p>
-                Review pending property listings before they become visible to
-                buyers.
+                Review pending property listings before they become visible to buyers.
               </p>
             </div>
 
@@ -168,6 +185,23 @@ export default function AdminDashboard() {
                         <span>{listing.NumBathrooms} Bath</span>
                         <span>{listing.NumParkings} Parking</span>
                         <span>Tier: {listing.TierName}</span>
+                      </div>
+
+                      <div className="admin-payment-box">
+                        <div>
+                          <span>Payment</span>
+                          <strong>{formatRand(listing.PaymentAmount || 0)}</strong>
+                        </div>
+
+                        <span
+                          className={
+                            listing.PaymentStatus === "Paid"
+                              ? "admin-payment-status paid"
+                              : "admin-payment-status unpaid"
+                          }
+                        >
+                          {listing.PaymentStatus || "Not Paid"}
+                        </span>
                       </div>
 
                       {listing.ResubmissionCount > 0 && (

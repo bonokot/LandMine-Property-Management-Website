@@ -1,13 +1,13 @@
 import { Link } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { FiBell } from "react-icons/fi";
 
 import MainLayout from "../layouts/MainLayout";
 import { useAuth } from "../context/AuthContext";
-import { getMySellerListings } from "../api/listingApi";
 import { getSellerInquiries } from "../api/inquiryApi";
 import { formatRand } from "../utilities/formatCurrency";
 import { getImageUrl } from "../utilities/getImageUrl";
+import { getMySellerListings, updateListingAvailability, removeSellerListing } from "../api/listingApi";
 
 import "../styles/seller-dashboard.css";
 
@@ -24,6 +24,7 @@ const getPaymentStatusClass = (status) => {
 
 export default function SellerDashboard() {
   const { authUser } = useAuth();
+  const queryClient = useQueryClient();
 
   const {
     data: listings = [],
@@ -41,6 +42,21 @@ export default function SellerDashboard() {
   });
 
   const totalListings = listings.length;
+
+  const availabilityMutation = useMutation({
+    mutationFn: ({ listingId, availabilityStatus }) =>
+      updateListingAvailability(listingId, availabilityStatus),
+    onSuccess: () => {
+      queryClient.invalidateQueries(["seller-listings"]);
+    },
+  });
+
+  const removeMutation = useMutation({
+    mutationFn: removeSellerListing,
+    onSuccess: () => {
+      queryClient.invalidateQueries(["seller-listings"]);
+    },
+  });
 
   const pendingListings = listings.filter(
     (listing) => listing.Status === "Pending"
@@ -230,6 +246,20 @@ export default function SellerDashboard() {
                           </span>
                         </div>
 
+                        <div className="seller-availability-box">
+                          <span>Availability</span>
+
+                          <strong
+                            className={
+                              listing.AvailabilityStatus === "Sold"
+                                ? "availability-sold"
+                                : "availability-available"
+                            }
+                          >
+                            {listing.AvailabilityStatus || "Available"}
+                          </strong>
+                        </div>
+
                         {listing.Status === "Rejected" &&
                           listing.RejectionReason && (
                             <div className="rejection-box">
@@ -251,8 +281,7 @@ export default function SellerDashboard() {
                             </span>
                           )}
 
-                          {(listing.Status === "Rejected" ||
-                            listing.Status === "Pending") && (
+                          {["Rejected", "Pending", "Approved"].includes(listing.Status) && (
                             <Link
                               to={`/seller/listings/${listing.ListingID}/edit`}
                               className="edit-listing-btn"
@@ -275,6 +304,55 @@ export default function SellerDashboard() {
                               Awaiting admin approval
                             </span>
                           )}
+
+                          {listing.AvailabilityStatus !== "Sold" && (
+                            <button
+                              type="button"
+                              className="mark-sold-btn"
+                              disabled={availabilityMutation.isPending}
+                              onClick={() =>
+                                availabilityMutation.mutate({
+                                  listingId: listing.ListingID,
+                                  availabilityStatus: "Sold",
+                                })
+                              }
+                            >
+                              Mark as Sold
+                            </button>
+                          )}
+
+                          {listing.AvailabilityStatus === "Sold" && (
+                            <button
+                              type="button"
+                              className="mark-available-btn"
+                              disabled={availabilityMutation.isPending}
+                              onClick={() =>
+                                availabilityMutation.mutate({
+                                  listingId: listing.ListingID,
+                                  availabilityStatus: "Available",
+                                })
+                              }
+                            >
+                              Mark as Available
+                            </button>
+                          )}
+
+                          <button
+                            type="button"
+                            className="remove-listing-btn"
+                            disabled={removeMutation.isPending}
+                            onClick={() => {
+                              const confirmed = window.confirm(
+                                "Are you sure you want to remove this listing? This action will hide it from the platform."
+                              );
+
+                              if (confirmed) {
+                                removeMutation.mutate(listing.ListingID);
+                              }
+                            }}
+                          >
+                            Remove Listing
+                          </button>
                         </div>
                       </div>
                     </article>

@@ -1,0 +1,259 @@
+.about-page {
+  background-color: var(--color-background);
+  padding: 8rem 0 5rem;
+  min-height: 100vh;
+}
+
+.about-hero {
+  background:
+    linear-gradient(rgba(91, 78, 65, 0.78), rgba(91, 78, 65, 0.78)),
+    url("https://static.wp.betterbond.co.za/wp-content/uploads/Luxury-house-prices-soar.jpeg");
+  background-size: cover;
+  background-position: center;
+  border-radius: var(--radius-xl);
+  padding: clamp(2rem, 5vw, 4rem);
+  color: var(--color-white);
+  box-shadow: var(--shadow-md);
+  margin-bottom: 1.5rem;
+}
+
+.about-hero .section-label {
+  color: #f0dfc7;
+}
+
+.about-hero h1 {
+  font-size: clamp(2.3rem, 5vw, 4.3rem);
+  line-height: 1.08;
+  max-width: 850px;
+  margin: 0 0 1rem;
+}
+
+.about-hero p {
+  max-width: 760px;
+  line-height: 1.8;
+  font-size: 1.05rem;
+  margin: 0;
+}
+
+.about-hero-actions {
+  display: flex;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  margin-top: 1.6rem;
+}
+
+.about-primary-btn,
+.about-secondary-btn {
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1.15rem;
+  font-weight: 900;
+}
+
+.about-primary-btn {
+  background-color: var(--color-white);
+  color: var(--color-primary);
+}
+
+.about-primary-btn:hover {
+  background-color: var(--color-surface);
+}
+
+.about-secondary-btn {
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  color: var(--color-white);
+}
+
+.about-secondary-btn:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+.about-story-card,
+.about-value-card,
+.about-highlight-box,
+.about-cta {
+  background-color: var(--color-white);
+  border: 1px solid var(--color-light-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+}
+
+.about-story-card {
+  padding: 1.6rem;
+  display: grid;
+  gap: 0.8rem;
+  margin-bottom: 1.5rem;
+}
+
+.about-small-label {
+  color: var(--color-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 0.75rem;
+  font-weight: 900;
+  margin: 0 0 0.35rem;
+}
+
+.about-story-card h2,
+.about-mission-copy h2,
+.about-cta h2 {
+  color: var(--color-primary);
+  margin: 0;
+}
+
+.about-story-card p,
+.about-mission-copy p,
+.about-cta p {
+  color: var(--color-gray);
+  line-height: 1.75;
+  margin: 0;
+}
+
+.about-values-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.1rem;
+  margin-bottom: 1.5rem;
+}
+
+.about-value-card {
+  padding: 1.3rem;
+}
+
+.about-value-card span,
+.about-highlight-box > svg {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background-color: var(--color-surface);
+  color: var(--color-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.9rem;
+}
+
+.about-value-card span svg {
+  font-size: 1.35rem;
+}
+
+.about-value-card h3,
+.about-highlight-box h3 {
+  color: var(--color-primary);
+  margin: 0 0 0.55rem;
+}
+
+.about-value-card p,
+.about-highlight-box p {
+  color: var(--color-gray);
+  line-height: 1.7;
+  margin: 0;
+}
+
+.about-mission-section {
+  display: grid;
+  grid-template-columns: 1.35fr 0.65fr;
+  gap: 1.2rem;
+  align-items: stretch;
+  margin-bottom: 1.5rem;
+}
+
+.about-mission-copy {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-light-border);
+  border-radius: var(--radius-xl);
+  padding: 1.6rem;
+}
+
+.about-mission-copy h2 {
+  margin-bottom: 0.8rem;
+}
+
+.about-mission-copy ul {
+  list-style: none;
+  padding: 0;
+  margin: 1.2rem 0 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.about-mission-copy li {
+  display: flex;
+  gap: 0.65rem;
+  align-items: flex-start;
+  color: var(--color-primary);
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.about-mission-copy li svg {
+  flex-shrink: 0;
+  margin-top: 0.2rem;
+}
+
+.about-highlight-box {
+  padding: 1.6rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.about-highlight-box > svg {
+  padding: 0.7rem;
+  font-size: 1.2rem;
+}
+
+.about-cta {
+  padding: 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.2rem;
+}
+
+.about-cta p {
+  margin-top: 0.45rem;
+}
+
+.about-cta a {
+  background-color: var(--color-primary);
+  color: var(--color-white);
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1.1rem;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.about-cta a:hover {
+  background-color: #4a3f34;
+}
+
+@media (max-width: 1000px) {
+  .about-values-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .about-mission-section {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 650px) {
+  .about-page {
+    padding-top: 7rem;
+  }
+
+  .about-values-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .about-cta {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .about-cta a,
+  .about-primary-btn,
+  .about-secondary-btn {
+    text-align: center;
+  }
+}

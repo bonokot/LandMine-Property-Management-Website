@@ -6,6 +6,7 @@ import { getImageUrl } from "../../utilities/getImageUrl";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../../context/AuthContext";
 import { getSaveStatus, saveProperty, unsaveProperty } from "../../api/listingApi";
+import { addCompareListingId } from "../../utilities/compareStorage";
 import "../../styles/property-card.css";
 
 export default function PropertyCard({ listing }) {
@@ -143,6 +144,16 @@ export default function PropertyCard({ listing }) {
         </div>
 
         <div className="property-card-footer">
+          <button
+            type="button"
+            className="compare-property-btn"
+            onClick={() => {
+              const result = addCompareListingId(listing.ListingID);
+              alert(result.message);
+            }}
+          >
+            Compare
+          </button>
           <span>
             <FiHome />
             {propertyType}
