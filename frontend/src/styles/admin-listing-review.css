@@ -1,9 +1,17 @@
+/*
+Admin Review Page Layout
+  Sets the review page background, top spacing, and main two-column review layout.
+*/
 .admin-review-page {
   background-color: var(--color-background);
   padding: 8rem 0 5rem;
   min-height: 100vh;
 }
 
+/*
+Back Link and Review Header
+  Styles navigation back to the dashboard and the listing review heading.
+*/
 .admin-review-back {
   display: inline-flex;
   align-items: center;
@@ -38,6 +46,10 @@
   margin: 0;
 }
 
+/*
+Review Status Badge
+  Displays the current listing status near the page header.
+*/
 .admin-review-status {
   background-color: #fff4d6;
   color: #8a5b00;
@@ -60,6 +72,10 @@
   gap: 1.4rem;
 }
 
+/*
+Review Gallery
+  Styles the main listing image and selectable thumbnail strip.
+*/
 .admin-review-gallery,
 .admin-review-card,
 .admin-review-message {
@@ -116,6 +132,10 @@
   object-fit: cover;
 }
 
+/*
+Listing Details Card
+  Displays the listing title, type, price, address, description, features, and amenities.
+*/
 .admin-review-card {
   padding: 1.4rem;
 }
@@ -226,6 +246,10 @@
   font-weight: 800;
 }
 
+/*
+Review Sidebar
+  Keeps seller, payment, checklist, and decision controls visible on larger screens.
+*/
 .admin-review-sidebar {
   display: grid;
   gap: 1rem;
@@ -252,6 +276,10 @@
   flex-shrink: 0;
 }
 
+/*
+Seller and Contact Summary
+  Styles seller profile information and contact details for admin verification.
+*/
 .admin-review-seller h3 {
   margin: 0 0 0.2rem;
   color: var(--color-primary);
@@ -304,6 +332,10 @@
   text-align: right;
 }
 
+/*
+Payment Review Summary
+  Shows listing payment status and warns admins about unpaid listings.
+*/
 .admin-review-payment-summary {
   background-color: var(--color-surface);
   border: 1px solid var(--color-light-border);
@@ -358,6 +390,10 @@
   font-weight: 700;
 }
 
+/*
+Review Checklist
+  Displays admin verification checks before approval or rejection.
+*/
 .admin-review-checklist {
   list-style: none;
   padding: 0;
@@ -388,6 +424,10 @@
   flex-shrink: 0;
 }
 
+/*
+Approval Decision Card
+  Styles the approve/reject decision panel used by admins.
+*/
 .admin-review-decision-card {
   background-color: var(--color-primary);
   color: var(--color-white);
@@ -494,6 +534,10 @@
   font-weight: 900;
 }
 
+/*
+Loading, Error, and Resubmission States
+  Styles skeleton loading screens, error messages, and resubmission notices.
+*/
 .admin-review-message.error h2,
 .admin-review-message.error p {
   color: #b00020;
@@ -517,6 +561,10 @@
   }
 }
 
+/*
+Rejection Modal
+  Styles the modal for capturing rejection reasons.
+*/
 .reject-modal-backdrop {
   position: fixed;
   inset: 0;
@@ -636,6 +684,10 @@
   }
 }
 
+/*
+Responsive Review Layout
+  Stacks the sidebar, adjusts image heights, and improves mobile readability.
+*/
 @media (max-width: 560px) {
   .admin-review-gallery,
   .admin-review-card,

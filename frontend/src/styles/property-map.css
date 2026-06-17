@@ -1,3 +1,8 @@
+/*
+Property Map Wrapper
+  Creates the bordered map container with fixed height, rounded corners,
+  and hidden overflow.
+*/
 .property-map-wrapper {
   position: relative;
   width: 100%;
@@ -8,11 +13,19 @@
   background-color: var(--color-surface);
 }
 
+/*
+Embedded Map
+  Ensures the Google Map fills the full wrapper area.
+*/
 .property-map {
   width: 100%;
   height: 100%;
 }
 
+/*
+Map Notice Overlay
+  Displays an informational message above the map when needed.
+*/
 .property-map-notice {
   position: absolute;
   top: 0.8rem;

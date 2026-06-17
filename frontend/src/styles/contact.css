@@ -1,9 +1,17 @@
+/*
+Contact Page Layout
+  Sets the page background, top spacing, and minimum screen height.
+*/
 .contact-page {
   background-color: var(--color-background);
   padding: 8rem 0 5rem;
   min-height: 100vh;
 }
 
+/*
+Contact Header
+  Styles the main page heading and introductory contact message.
+*/
 .contact-header {
   margin-bottom: 2rem;
 }
@@ -23,6 +31,10 @@
   margin: 0;
 }
 
+/*
+Contact Layout Grid
+   Creates the two-column layout for contact information and the contact form.
+*/
 .contact-layout {
   display: grid;
   grid-template-columns: 0.85fr 1.25fr;
@@ -39,6 +51,10 @@
   box-shadow: var(--shadow-sm);
 }
 
+/*
+Contact Information Panel
+  Styles the left-side contact cards containing address, phone, and email details.
+*/
 .contact-info-panel {
   padding: 1.5rem;
 }
@@ -105,6 +121,10 @@
   margin: 0;
 }
 
+/*
+Contact Form Card
+  Styles the form container, form heading, inputs, textarea, and submit button.
+*/
 .contact-form-card {
   padding: 1.5rem;
 }
@@ -129,6 +149,10 @@
   font-size: 1.25rem;
 }
 
+/*
+Form Alerts
+  Displays success and error messages after the user submits the contact form.
+*/
 .contact-alert {
   border-radius: var(--radius-md);
   padding: 0.9rem 1rem;
@@ -208,11 +232,19 @@
   background-color: #4a3f34;
 }
 
+/*
+Contact Note Section
+  Styles the additional information card below the form.
+*/
 .contact-note-card {
   margin-top: 1.5rem;
   padding: 1.4rem;
 }
 
+/*
+Responsive Contact Layout
+  Stacks the contact layout and form fields on smaller screens.
+*/
 @media (max-width: 900px) {
   .contact-layout {
     grid-template-columns: 1fr;

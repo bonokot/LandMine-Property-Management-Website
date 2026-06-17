@@ -1,9 +1,17 @@
+/*
+Seller Dashboard Layout
+  Sets the dashboard background, fixed-navbar spacing, and full-page height.
+*/
 .seller-dashboard-page {
   background-color: var(--color-background);
   padding: 8rem 0 5rem;
   min-height: 100vh;
 }
 
+/*
+Dashboard Header and Actions
+  Aligns the seller greeting, description, notification button, and upload button.
+*/
 .seller-dashboard-header {
   display: flex;
   justify-content: space-between;
@@ -32,6 +40,10 @@
   flex-shrink: 0;
 }
 
+/*
+Notification Badge
+  Displays the unread inquiry count above the notification icon.
+*/
 .seller-notification-btn {
   width: 48px;
   height: 48px;
@@ -85,6 +97,10 @@
   background-color: #4a3f34;
 }
 
+/*
+Dashboard Stats
+  Shows seller listing statistics in responsive summary cards.
+*/
 .dashboard-stats-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -113,6 +129,10 @@
   line-height: 1;
 }
 
+/*
+Seller Listings Section
+  Creates the main container for all listings uploaded by the seller.
+*/
 .seller-listings-section {
   background-color: var(--color-white);
   border: 1px solid var(--color-light-border);
@@ -140,6 +160,10 @@
   gap: 1.2rem;
 }
 
+/*
+Seller Listing Cards
+  Styles listing images, listing status badges, listing details, and action buttons.
+*/
 .seller-listing-card {
   display: grid;
   grid-template-columns: 260px 1fr;
@@ -162,6 +186,10 @@
   object-fit: cover;
 }
 
+/*
+Listing Status and Rejection Details
+  Shows whether a listing is approved, pending, or rejected, including rejection reasons.
+*/
 .listing-status {
   position: absolute;
   top: 0.8rem;
@@ -259,6 +287,10 @@
   margin: 0.35rem 0 0;
 }
 
+/*
+Seller Listing Actions
+  Styles view, edit, pay, availability, and removal actions for each listing.
+*/
 .seller-listing-actions {
   margin-top: 1rem;
 }
@@ -313,6 +345,10 @@
   font-size: 0.9rem;
 }
 
+/*
+Loading and Empty States
+  Styles skeleton loaders, empty dashboard messages, and error messages.
+*/
 .seller-dashboard-message {
   text-align: center;
   background-color: var(--color-surface);
@@ -363,6 +399,10 @@
   }
 }
 
+/*
+Responsive Seller Dashboard
+  Stacks stats, listing cards, and action controls on tablet and mobile screens.
+*/
 @media (max-width: 950px) {
   .seller-dashboard-header {
     flex-direction: column;
@@ -419,6 +459,10 @@
   }
 }
 
+/*
+Payment Status Summary
+  Displays whether the listing tier payment has been completed.
+*/
 .seller-payment-box {
   background-color: var(--color-white);
   border: 1px solid var(--color-light-border);
@@ -478,6 +522,10 @@
   }
 }
 
+/*
+Availability Controls
+  Shows whether a listing is available or sold and styles mark-sold/available buttons.
+*/
 .seller-availability-box {
   background-color: var(--color-surface);
   border: 1px solid var(--color-light-border);

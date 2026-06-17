@@ -1,9 +1,17 @@
+/*
+Edit Listing Page Layout
+  Sets the page background, fixed-navbar spacing, and full-page height.
+*/
 .edit-listing-page {
   background-color: var(--color-background);
   padding: 8rem 0 5rem;
   min-height: 100vh;
 }
 
+/*
+Edit Listing Header
+  Aligns the page title, description, and back-to-dashboard button.
+*/
 .edit-listing-header {
   display: flex;
   justify-content: space-between;
@@ -39,6 +47,10 @@
   background-color: var(--color-surface);
 }
 
+/*
+Rejection and Approval Warnings
+  Shows admin rejection reasons or warnings when editing an approved listing.
+*/
 .edit-rejection-box {
   background-color: #ffe8e8;
   border: 1px solid #f5b5b5;
@@ -58,6 +70,10 @@
   line-height: 1.6;
 }
 
+/*
+Edit Listing Alerts
+  Displays form-level errors and update feedback.
+*/
 .edit-listing-alert {
   border-radius: var(--radius-md);
   padding: 0.9rem 1rem;
@@ -79,6 +95,10 @@
   box-shadow: var(--shadow-sm);
 }
 
+/*
+Edit Listing Form
+  Styles the main form card, field grid, labels, inputs, dropdowns, and textareas.
+*/
 .form-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -123,6 +143,10 @@
   color: var(--color-gray);
 }
 
+/*
+Form Actions
+  Styles save and cancel buttons, including hover and disabled states.
+*/
 .edit-listing-actions {
   display: flex;
   justify-content: flex-end;
@@ -190,6 +214,10 @@
   font-weight: 900;
 }
 
+/*
+Responsive Edit Listing Layout
+  Stacks form fields and buttons on tablet and mobile screens.
+*/
 @media (max-width: 850px) {
   .edit-listing-header {
     flex-direction: column;
@@ -216,6 +244,10 @@
   margin: 0.4rem 0;
 }
 
+/*
+Edit Amenities
+  Displays selected and unselected amenities as interactive chips.
+*/
 .edit-amenities-grid {
   display: flex;
   flex-wrap: wrap;
@@ -246,6 +278,10 @@
   border-color: var(--color-primary);
 }
 
+/*
+Existing and New Media
+  Styles current listing images, newly selected images, and primary image badges.
+*/
 .edit-existing-media-grid,
 .edit-new-media-grid {
   display: grid;
@@ -281,6 +317,10 @@
   font-weight: 900;
 }
 
+/*
+Image Replacement Warning
+  Warns sellers when replacing media and requires confirmation before continuing.
+*/
 .image-replacement-warning {
   background-color: #fff4d6;
   border: 1px solid #f0c36a;
@@ -320,6 +360,10 @@
   line-height: 1.5;
 }
 
+/*
+Edit Listing Messages
+  Styles fallback messages when a listing cannot be loaded or updated.
+*/
 .approved-edit-warning {
   background-color: #fff4d6;
   border: 1px solid #f0c36a;
@@ -343,6 +387,10 @@
   font-weight: 700;
 }
 
+/*
+Address and Coordinates
+  Styles coordinate lookup controls, read-only coordinate fields, and map placeholder.
+*/
 .coordinate-btn {
   border: none;
   background-color: var(--color-primary);

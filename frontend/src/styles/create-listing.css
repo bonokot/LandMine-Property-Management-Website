@@ -1,9 +1,17 @@
+/*
+Create Listing Page Layout
+  Sets the page background, top spacing, and form container layout.
+*/
 .create-listing-page {
   background-color: var(--color-background);
   padding: 8rem 0 5rem;
   min-height: 100vh;
 }
 
+/*
+Create Listing Header
+  Styles the main heading and introductory instructions for sellers.
+*/
 .create-listing-header {
   max-width: 760px;
   margin-bottom: 2rem;
@@ -25,6 +33,10 @@
   gap: 1.3rem;
 }
 
+/*
+Listing Form Cards
+  Groups related listing fields into card sections.
+*/
 .listing-form-card {
   background-color: var(--color-white);
   border-radius: var(--radius-xl);
@@ -38,6 +50,10 @@
   margin: 0 0 1.2rem;
 }
 
+/*
+Listing Form Rows
+  Controls two-column and three-column input layouts.
+*/
 .listing-form-row {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -48,6 +64,10 @@
   grid-template-columns: repeat(3, 1fr);
 }
 
+/*
+Listing Fields
+  Styles labels, inputs, dropdowns, textareas, and focus states.
+*/
 .listing-field label {
   display: block;
   color: var(--color-dark);
@@ -87,6 +107,10 @@
   margin: 0.8rem 0 0;
 }
 
+/*
+Listing Tier Selection
+  Styles selectable listing tier cards and active tier states.
+*/
 .tier-options {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -127,6 +151,10 @@
   color: var(--color-white);
 }
 
+/*
+Amenities Selection
+  Displays amenity options as selectable checkbox rows.
+*/
 .listing-amenities-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -149,6 +177,10 @@
   accent-color: var(--color-primary);
 }
 
+/*
+Image Upload Previews
+  Styles uploaded image previews, primary image badges, and remove buttons.
+*/
 .image-preview-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -224,6 +256,10 @@
   border: 1px solid #a8dfbc;
 }
 
+/*
+Responsive Create Listing Layout
+  Stacks form fields, image grids, and action buttons on smaller screens.
+*/
 @media (max-width: 950px) {
   .listing-form-row,
   .listing-form-row.three-columns {
@@ -265,6 +301,10 @@
   }
 }
 
+/*
+Address Geocoding Controls
+  Styles the coordinate lookup button, coordinate fields, help text, and validation messages.
+*/
 .geocode-btn {
   width: 100%;
   border: none;
@@ -321,12 +361,20 @@
   border-color: var(--color-light-border) !important;
 }
 
+/*
+Listing Alerts
+  Displays success, error, and informational messages during listing creation.
+*/
 .listing-alert-info {
   background-color: #f4eee8;
   color: var(--color-primary);
   border: 1px solid var(--color-muted);
 }
 
+/*
+ Listing Summary Step
+  Styles the final review screen shown before submitting the listing.
+*/
 .uploaded-image-grid,
 .summary-image-grid {
   display: grid;
@@ -378,6 +426,10 @@
   font-weight: 900;
 }
 
+/*
+Listing Form Actions
+  Styles primary, secondary, and danger buttons used across the multi-step flow.
+*/
 .create-listing-actions {
   display: flex;
   justify-content: flex-end;
@@ -475,6 +527,10 @@
   line-height: 1.7;
 }
 
+/*
+Responsive Create Listing Layout
+  Stacks form fields, image grids, and action buttons on smaller screens.
+*/
 @media (max-width: 900px) {
   .listing-summary-layout {
     grid-template-columns: 1fr;

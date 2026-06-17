@@ -1,9 +1,17 @@
+/*
+Mock Paygate Page Layout
+  Sets the payment page background, top spacing, and two-column layout.
+*/
 .mock-paygate-page {
   background-color: var(--color-background);
   padding: 8rem 0 5rem;
   min-height: 100vh;
 }
 
+/*
+Back Link
+  Styles the navigation link back to the seller dashboard.
+*/
 .mock-paygate-back {
   display: inline-flex;
   align-items: center;
@@ -24,6 +32,10 @@
   align-items: start;
 }
 
+/*
+Payment Summary
+  Shows the listing and tier details before the seller confirms payment.
+*/
 .mock-paygate-summary h1 {
   color: var(--color-primary);
   font-size: clamp(2.2rem, 4vw, 3.4rem);
@@ -83,6 +95,10 @@
   text-align: right;
 }
 
+/*
+Payment Form Panel
+  Styles the sticky card payment form shown beside the summary.
+*/
 .mock-card-panel {
   padding: 1.4rem;
   position: sticky;
@@ -113,6 +129,10 @@
   gap: 1rem;
 }
 
+/*
+Mock Card Preview
+  Creates the visual bank card preview shown above the payment form.
+*/
 .mock-card-preview {
   background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
   color: var(--color-white);
@@ -146,6 +166,10 @@
   font-weight: 800;
 }
 
+/*
+Payment Form Inputs
+  Styles cardholder, card number, expiry, and CVV fields.
+*/
 .mock-form-group {
   display: grid;
   gap: 0.4rem;
@@ -221,6 +245,10 @@
   margin-top: 0.8rem;
 }
 
+/*
+Payment Alerts and Messages
+   Displays payment errors, already-paid notices, and final payment messages.
+*/
 .mock-paygate-message {
   padding: 2rem;
   text-align: center;
@@ -240,6 +268,10 @@
   margin-top: 1rem;
 }
 
+/*
+Responsive Payment Layout
+  Stacks the payment summary and form on tablet and mobile screens.
+*/
 @media (max-width: 950px) {
   .mock-paygate-layout {
     grid-template-columns: 1fr;

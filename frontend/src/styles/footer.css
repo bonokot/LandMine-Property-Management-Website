@@ -1,9 +1,17 @@
+/*
+Footer Layout
+  Styles the footer background, text colour, spacing, and centered content.
+*/
 .footer {
   background-color: var(--color-primary);
   color: var(--color-white);
   padding: 3rem 0;
 }
 
+/*
+Footer Text
+  Controls the footer heading, supporting text, and copyright line.
+*/
 .footer-container {
   text-align: center;
 }

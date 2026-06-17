@@ -1,4 +1,7 @@
-/*creates a white card-style search box*/
+/*
+Homepage Search Bar
+  Creates the large card-style search form used in the hero section.
+*/
 .search-bar {
   max-width: 1050px;
   margin: 0 auto;
@@ -11,7 +14,10 @@
   gap: 1rem;
 }
 
-/*gives inputs and dropdowns consistent styling*/
+/*
+Search Inputs
+  Gives all search fields consistent spacing, borders, and focus states.
+*/
 .search-bar input,
 .search-bar select {
   width: 100%;
@@ -23,14 +29,16 @@
   background-color: var(--color-white);
 }
 
-/*styles inputs when the user clicks on them*/
 .search-bar input:focus,
 .search-bar select:focus {
   border-color: var(--color-secondary);
   box-shadow: 0 0 0 3px rgba(139, 112, 87, 0.18);
 }
 
-/*styling for search button*/
+/*
+Search Button
+  Styles the main search action button and hover interaction.
+*/
 .search-bar button {
   border: none;
   border-radius: var(--radius-md);
@@ -46,7 +54,10 @@
   background-color: #4a3f34;
 }
 
-/*changes the number of columns on the search bar for medium-sized screens*/
+/*
+Responsive Search Bar
+  Reduces the number of columns on tablet and stacks inputs on mobile.
+*/
 @media (max-width: 900px) {
   .search-bar {
     grid-template-columns: 1fr 1fr;
@@ -57,7 +68,6 @@
   }
 }
 
-/*stacks searchbar vertically on mobile*/
 @media (max-width: 560px) {
   .search-bar {
     grid-template-columns: 1fr;

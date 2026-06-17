@@ -1,9 +1,17 @@
+/*
+Authentication Page Layout
+  Sets the login/register page background, spacing, and full-height layout.
+*/
 .auth-page {
   background-color: var(--color-background);
   padding: 8rem 0 5rem;
   min-height: 100vh;
 }
 
+/*
+Authentication Two-Column Container
+  Places the visual marketing panel beside the login or registration form.
+*/
 .auth-container {
   display: grid;
   grid-template-columns: 0.9fr 1.1fr;
@@ -11,6 +19,10 @@
   align-items: stretch;
 }
 
+/*
+Authentication Visual Panel
+   Styles the image background, overlay effect, and promotional text.
+*/
 .auth-visual {
   background:
     linear-gradient(rgba(91, 78, 65, 0.82), rgba(91, 78, 65, 0.82)),
@@ -46,6 +58,10 @@
   margin: 0;
 }
 
+/*
+Authentication Form Card
+   Styles the form container, heading, helper text, and spacing.
+*/
 .auth-card {
   background-color: var(--color-white);
   border-radius: var(--radius-xl);
@@ -68,6 +84,10 @@
   margin: 0;
 }
 
+/*
+Authentication Alerts
+  Displays login/register success and error messages.
+*/
 .auth-alert {
   border-radius: var(--radius-md);
   padding: 0.9rem 1rem;
@@ -88,6 +108,10 @@
   border: 1px solid #a8dfbc;
 }
 
+/*
+Form Layout and Role Selector
+  Controls form rows, buyer/seller role selection, and active role styling.
+*/
 .auth-form {
   display: grid;
   gap: 1rem;
@@ -137,6 +161,10 @@
   margin-bottom: 0.45rem;
 }
 
+/*
+Authentication Inputs
+  Styles labelled input fields, icons, and focus-within states.
+*/
 .auth-input-wrapper {
   display: flex;
   align-items: center;
@@ -170,6 +198,10 @@
   box-shadow: 0 0 0 3px rgba(139, 112, 87, 0.16);
 }
 
+/*
+Authentication Submit and Switch Links
+   Styles the submit button and the link between login and registration pages.
+*/
 .auth-submit-btn {
   width: 100%;
   border: none;
@@ -207,6 +239,10 @@
   color: var(--color-secondary);
 }
 
+/*
+Responsive Auth Layout
+  Stacks the visual and form panels on tablet and mobile screens.
+*/
 @media (max-width: 950px) {
   .auth-container {
     grid-template-columns: 1fr;

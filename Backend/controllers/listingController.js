@@ -4,33 +4,37 @@ import { cleanupUploadedFiles } from '../utilities/fileCleanup.js';
 export default class ListingController {
 
     static async createListing(req, res) {
-    try {
-        const media = (req.files || []).map((file, index) => ({
-            url: `/uploads/listings/${file.filename}`,
-            type: "Image",
-            isPrimary: index === 0,
-            displayOrder: index
-        }));
+        //converts uploaded files from multer into media objects
+        try {
+            const media = (req.files || []).map((file, index) => ({
+                url: `/uploads/listings/${file.filename}`,
+                type: "Image",
+                isPrimary: index === 0,
+                displayOrder: index
+            }));
 
-        const payload = {
-            ...req.body,
-            Media: media
-        };
+            //combine the request body fields with the generated media array
+            const payload = {
+                ...req.body,
+                Media: media
+            };
+            
+            //pass the authenticated user and payload to the service
+            const listingId = await ListingService.createListing(req.user, payload);
 
-        const listingId = await ListingService.createListing(req.user, payload);
-
-        res.status(201).json({
-            message: "Listing submitted successfully and is awaiting approval.",
-            listingId
-        });
-    } catch (err) {
-        res.status(400).json({
-            error: err.message
-        });
+            res.status(201).json({
+                message: "Listing submitted successfully and is awaiting approval.",
+                listingId
+            });
+        } catch (err) {
+            res.status(400).json({
+                error: err.message
+            });
+        }
     }
-}
 
     static async getListings(req, res) {
+        //passes public listing filters from the query string to the service
         try {
             const listings = await ListingService.getListings(req.query);
 
@@ -45,6 +49,7 @@ export default class ListingController {
     }
 
     static async getSellerListings(req, res) {
+        //protected controller method for loading the logged-in seller’s dashboard listings
         try {
             const listings = await ListingService.getSellerListings(req.user);
 
@@ -58,6 +63,7 @@ export default class ListingController {
 
     static async getListing(req, res) {
         try {
+            //returns a single public listing or 404 if it cannot be found
             const listingId = Number(req.params.id);
 
             const listing = await ListingService.getListing(listingId);
@@ -77,6 +83,7 @@ export default class ListingController {
     }
 
     static async getEditableListing(req, res) {
+        //loads listing data for the seller edit form after service-level ownership checks
         try {
             const listingId = Number(req.params.id);
 
@@ -94,6 +101,7 @@ export default class ListingController {
     }
 
     static async updateListing(req, res) {
+        //new media files are only included in the update payload when the seller uploads replacements.
         try {
             const media = (req.files || []).map((file, index) => ({
                 url: `/uploads/listings/${file.filename}`,
@@ -112,6 +120,7 @@ export default class ListingController {
 
             const listingId = Number(req.params.id);
 
+            //calls the service to perform validation and update logic
             await ListingService.updateListing(
                 listingId,
                 req.user,

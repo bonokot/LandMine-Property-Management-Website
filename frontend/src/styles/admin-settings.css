@@ -1,9 +1,17 @@
+/*
+Admin Settings Page Layout
+  Sets page spacing, background colour, and full-screen height.
+*/
 .admin-settings-page {
   background-color: var(--color-background);
   padding: 8rem 0 5rem;
   min-height: 100vh;
 }
 
+/*
+Back Link and Header
+  Styles navigation back to the dashboard and the page heading.
+*/
 .admin-settings-back {
   display: inline-flex;
   align-items: center;
@@ -34,6 +42,10 @@
   margin: 0;
 }
 
+/*
+Settings Card
+  Creates the main card container for listing tier management.
+*/
 .admin-settings-card {
   background-color: var(--color-white);
   border: 1px solid var(--color-light-border);
@@ -65,6 +77,10 @@
   margin: 0;
 }
 
+/*
+Settings Alerts
+  Displays errors related to loading or updating admin settings.
+*/
 .admin-settings-alert {
   background-color: #ffe8e8;
   color: #b00020;
@@ -79,6 +95,10 @@
   overflow-x: auto;
 }
 
+/*
+Listing Tier Table
+  Styles the tier table, table headings, editable fields, and horizontal scrolling.
+*/
 .admin-tier-table {
   width: 100%;
   border-collapse: collapse;
@@ -135,6 +155,10 @@
   cursor: pointer;
 }
 
+/*
+Tier Badges and Featured Status
+  Displays whether a listing tier is featured or standard.
+*/
 .settings-badge {
   display: inline-flex;
   border-radius: 999px;
@@ -153,6 +177,10 @@
   color: var(--color-gray);
 }
 
+/*
+Tier Action Buttons
+  Styles edit, save, cancel, hover, and disabled states for tier updates.
+*/
 .admin-tier-actions {
   display: flex;
   gap: 0.5rem;
@@ -202,6 +230,10 @@
   transform: none;
 }
 
+/*
+Admin Settings Note
+  Highlights important guidance about how tier changes affect listings.
+*/
 .admin-settings-note {
   background-color: #fff4d6;
   border: 1px solid #f0c36a;
@@ -213,6 +245,10 @@
   margin: 1rem 0 0;
 }
 
+/*
+Responsive Settings Layout
+  Reduces card padding and keeps the settings table usable on smaller screens.
+*/
 @media (max-width: 768px) {
   .admin-settings-page {
     padding-top: 7rem;

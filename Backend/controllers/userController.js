@@ -34,7 +34,7 @@ export default class UserController {
             //save to the database
             const userId = await UserRepository.registerUser(user);
 
-            res.status(201).json({ userId, message: "User successfully registered." });
+            res.status(201).json({ userId, message: "User registered successfully." });
         } catch (err) {
             //error message if internal server error occurs
             res.status(500).json({ error: err.message });
@@ -45,7 +45,7 @@ export default class UserController {
         try {
             const { Email, Password } = req.body;
 
-            // Check if email exists
+            //check if the email exists
             const user = await UserRepository.findUserByEmail(Email);
 
             if (!user) {
@@ -54,7 +54,7 @@ export default class UserController {
                 });
             }
 
-            // Check if password is correct
+            //check if password is correct
             const match = await bcrypt.compare(Password, user.PasswordHash);
 
             if (!match) {
@@ -68,7 +68,7 @@ export default class UserController {
                 user.UserType
             );
 
-            // Assign session token
+            //assign session token to the user
             const token = jwt.sign(
                 {
                     userId: user.UserID,
@@ -82,7 +82,7 @@ export default class UserController {
             );
 
             res.json({
-                message: "User successfully logged in.",
+                message: "User logged in successfully.",
                 token,
                 user: {
                     UserID: user.UserID,

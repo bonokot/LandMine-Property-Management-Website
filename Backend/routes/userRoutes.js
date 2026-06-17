@@ -1,6 +1,7 @@
 import express from 'express';
 import UserController from '../controllers/userController.js';
 
+//user routes map account-related endpoints to the matching controller methods
 const router = express.Router();
 
 router.post('/register', UserController.registerUser);

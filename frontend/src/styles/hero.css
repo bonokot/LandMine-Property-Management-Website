@@ -1,4 +1,7 @@
-/*ensures the hero section fills full height of the screen*/
+/*
+Hero Section Layout
+  Creates a full-screen landing area and centers the hero content
+*/
 .hero {
   position: relative;
   min-height: 100vh;
@@ -9,7 +12,10 @@
   overflow: hidden;
 }
 
-/*ensures hero image covers the full section*/
+/*
+Hero Background Image
+  Positions the background image so it covers the full hero section.
+*/
 .hero-background {
   position: absolute;
   inset: 0;
@@ -17,7 +23,10 @@
   background-position: center;
 }
 
-/*adds a dark overlay on the hero image*/
+/*
+Hero Overlay
+  Adds a dark gradient overlay to improve text readability.
+*/
 .hero-overlay {
   position: absolute;
   inset: 0;
@@ -27,7 +36,10 @@
   );
 }
 
-/*places hero text above the image*/
+/*
+Hero Text Content
+  Places the heading, label, and description above the background image.
+*/
 .hero-content {
   position: relative;
   z-index: 2;
@@ -35,7 +47,6 @@
   padding: 5rem 0;
 }
 
-/*styling for the main heading*/
 .hero-label {
   color: rgba(255, 255, 255, 0.9);
   text-transform: uppercase;

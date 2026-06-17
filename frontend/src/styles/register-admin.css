@@ -1,9 +1,17 @@
+/*
+Register Admin Page Layout
+  Sets the page background, top spacing, and full-page height.
+*/
 .register-admin-page {
   background-color: var(--color-background);
   padding: 8rem 0 5rem;
   min-height: 100vh;
 }
 
+/*
+Page Header
+  Aligns the title, explanation text, and back-to-dashboard button.
+*/
 .register-admin-header {
   display: flex;
   justify-content: space-between;
@@ -39,6 +47,10 @@
   background-color: var(--color-surface);
 }
 
+/*
+Register Admin Layout
+  Creates the two-column layout for permission information and the admin form.
+*/
 .register-admin-layout {
   display: grid;
   grid-template-columns: 0.85fr 1.4fr;
@@ -69,6 +81,10 @@
   margin: 0 0 1rem;
 }
 
+/*
+Admin Permission Panel
+  Explains what newly registered admins will be able to access.
+*/
 .admin-permission-list {
   display: grid;
   gap: 0.7rem;
@@ -83,10 +99,18 @@
   font-weight: 800;
 }
 
+/*
+Register Admin Form
+  Styles the form card, input grid, labels, fields, and focus states.
+*/
 .register-admin-form {
   padding: 1.5rem;
 }
 
+/*
+Register Admin Alerts
+  Displays success and error feedback after creating a new admin account.
+*/
 .register-admin-alert {
   border-radius: var(--radius-md);
   padding: 0.9rem 1rem;
@@ -142,6 +166,10 @@
   box-shadow: 0 0 0 3px rgba(139, 112, 87, 0.16);
 }
 
+/*
+Form Actions
+  Styles submit and cancel buttons, including hover and disabled states.
+*/
 .register-admin-actions {
   display: flex;
   justify-content: flex-end;
@@ -182,6 +210,10 @@
   background-color: var(--color-surface);
 }
 
+/*
+Responsive Register Admin Layout
+  Stacks the layout and makes form actions full-width on smaller screens.
+*/
 @media (max-width: 900px) {
   .register-admin-header {
     flex-direction: column;

@@ -1,9 +1,17 @@
+/*
+Seller Inquiries Page Layout
+  Sets the page background, fixed-navbar spacing, and full-page height.
+*/
 .seller-inquiries-page {
   background-color: var(--color-background);
   padding: 8rem 0 5rem;
   min-height: 100vh;
 }
 
+/*
+Back Link and Header
+  Styles the return link, page title, and explanatory text.
+*/
 .seller-inquiries-back {
   display: inline-flex;
   align-items: center;
@@ -34,6 +42,10 @@
   margin: 0;
 }
 
+/*
+Inquiry Stats
+  Displays inquiry totals using dashboard-style summary cards.
+*/
 .inquiry-stats-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -62,11 +74,19 @@
   line-height: 1;
 }
 
+/*
+Inquiry List
+  Creates the vertical list layout for all buyer inquiries received by the seller.
+*/
 .seller-inquiry-list {
   display: grid;
   gap: 1.2rem;
 }
 
+/*
+Inquiry Cards
+  Styles each inquiry card, including property image, listing details, and inquiry metadata.
+*/
 .seller-inquiry-card {
   display: grid;
   grid-template-columns: 260px 1fr;
@@ -90,6 +110,10 @@
   object-fit: cover;
 }
 
+/*
+Inquiry Status Badges
+  Shows whether an inquiry is new, read, responded to, or closed.
+*/
 .inquiry-status {
   position: absolute;
   top: 0.8rem;
@@ -167,6 +191,10 @@
   font-weight: 800;
 }
 
+/*
+Buyer Contact Details
+  Displays the buyer's contact information in a highlighted box.
+*/
 .buyer-contact-box,
 .inquiry-message-box {
   background-color: var(--color-surface);
@@ -203,12 +231,20 @@
   flex-shrink: 0;
 }
 
+/*
+Inquiry Message Box
+  Styles the message content sent by the buyer.
+*/
 .inquiry-message-box p {
   color: var(--color-gray);
   line-height: 1.7;
   margin: 0;
 }
 
+/*
+Inquiry Actions
+  Styles buttons for viewing the property, marking responses, and closing inquiries.
+*/
 .seller-inquiry-actions {
   display: flex;
   flex-wrap: wrap;
@@ -255,6 +291,10 @@
   cursor: not-allowed;
 }
 
+/*
+Loading and Empty States
+  Styles inquiry loading skeletons, empty messages, and error states.
+*/
 .seller-inquiry-message {
   background-color: var(--color-white);
   border: 1px solid var(--color-light-border);
@@ -297,6 +337,10 @@
   }
 }
 
+/*
+Responsive Inquiry Layout
+  Stacks inquiry cards, stats, and action buttons on smaller screens.
+*/
 @media (max-width: 950px) {
   .inquiry-stats-grid {
     grid-template-columns: repeat(2, 1fr);

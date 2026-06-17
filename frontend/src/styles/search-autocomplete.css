@@ -1,3 +1,7 @@
+/*
+Search Autocomplete Wrapper
+  Positions the autocomplete dropdown relative to the search input.
+*/
 .search-autocomplete {
   position: relative;
   width: 100%;
@@ -7,6 +11,10 @@
   width: 100%;
 }
 
+/*
+Autocomplete Dropdown
+  Styles the floating suggestion list shown beneath the input field.
+*/
 .autocomplete-dropdown {
   position: absolute;
   top: calc(100% + 0.35rem);
@@ -20,6 +28,11 @@
   overflow: hidden;
 }
 
+/*
+Autocomplete Items
+  Styles clickable suggestions, hover states, active keyboard selection,
+  and muted placeholder messages.
+*/
 .autocomplete-item {
   width: 100%;
   border: none;

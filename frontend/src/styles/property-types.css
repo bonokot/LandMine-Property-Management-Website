@@ -1,10 +1,16 @@
-/*creates a white section with vertical spacing*/
+/*
+Property Types Section
+  Styles the homepage section that showcases available property categories.
+*/
 .property-types-section {
   background-color: var(--color-white);
   padding: 5rem 0;
 }
 
-/*centers the heading and description*/
+/*
+Section Header
+  Centers the title and description above the property type cards.
+*/
 .property-types-header {
   text-align: center;
   max-width: 720px;
@@ -15,14 +21,20 @@
   margin-top: 1rem;
 }
 
-/*creates a grid for property type cards*/
+/*
+Property Type Grid
+  Displays property categories in a multi-column responsive layout.
+*/
 .property-types-grid {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 1.4rem;
 }
 
-/*styles each property type card*/
+/*
+Property Type Cards
+  Styles each card, icon circle, hover animation, and descriptive text
+*/
 .property-type-card {
   background-color: var(--color-surface);
   border: 1px solid var(--color-light-border);
@@ -71,14 +83,16 @@
   margin: 0;
 }
 
-/*changes the number of cards for medium-sized screens*/
+/*
+Responsive Property Type Layout
+  Reduces the number of columns on tablets and stacks cards on mobile.
+*/
 @media (max-width: 1050px) {
   .property-types-grid {
     grid-template-columns: repeat(3, 1fr);
   }
 }
 
-/*changes the number of cards on mobile screens*/
 @media (max-width: 680px) {
   .property-types-grid {
     grid-template-columns: 1fr;

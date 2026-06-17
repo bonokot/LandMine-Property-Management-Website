@@ -4,12 +4,12 @@ import fs from "fs";
 
 const uploadPath = path.join(process.cwd(), "uploads", "listings");
 
-// Ensure upload directory exists
+//ensure upload directory exists
 if (!fs.existsSync(uploadPath)) {
     fs.mkdirSync(uploadPath, { recursive: true });
 }
 
-// Generate safer unique filenames
+//generate safer unique filenames
 const generateFilename = (originalname) => {
     const extension = path.extname(originalname).toLowerCase();
 
@@ -29,13 +29,14 @@ const storage = multer.diskStorage({
     }
 });
 
-// Allowed image types
+//define allowed image types
 const allowedMimeTypes = [
     "image/jpeg",
     "image/png",
     "image/webp"
 ];
 
+//filter files to see if they conform to the allowed types
 const fileFilter = (req, file, cb) => {
     if (!allowedMimeTypes.includes(file.mimetype)) {
         return cb(
@@ -46,6 +47,7 @@ const fileFilter = (req, file, cb) => {
     cb(null, true);
 };
 
+//set file size limit
 const multerConfig = multer({
     storage,
     fileFilter,

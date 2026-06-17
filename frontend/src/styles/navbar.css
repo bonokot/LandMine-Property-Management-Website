@@ -1,3 +1,7 @@
+/*
+Fixed Navbar
+  Keeps the navbar fixed at the top with a translucent background and shadow.
+*/
 .navbar {
   position: fixed;
   inset: 0 0 auto 0;
@@ -7,6 +11,10 @@
   box-shadow: var(--shadow-sm);
 }
 
+/*
+Desktop Navbar Layout
+  Aligns the logo, navigation links, and authentication/profile actions.
+*/
 .navbar-container {
   height: 78px;
   display: flex;
@@ -22,6 +30,10 @@
   white-space: nowrap;
 }
 
+/*
+Navigation Links
+  Styles normal, hover, and active states for desktop links.
+*/
 .navbar-links {
   display: flex;
   align-items: center;
@@ -46,6 +58,10 @@
   gap: 0.4rem;
 }
 
+/*
+Compare Count Badges
+  Displays the number of properties selected for comparison.
+*/
 .navbar-compare-count,
 .mobile-compare-count {
   min-width: 20px;
@@ -61,6 +77,10 @@
   padding: 0 0.35rem;
 }
 
+/*
+Authentication Actions
+  Styles login, register, and action buttons shown in the navbar.
+*/
 .navbar-actions {
   display: flex;
   align-items: center;
@@ -94,6 +114,10 @@
   cursor: pointer;
 }
 
+/*
+Profile Dropdown Menu
+  Styles the logged-in user menu, avatar, dropdown links, and logout state.
+*/
 .profile-menu-wrapper {
   position: relative;
 }
@@ -191,6 +215,10 @@
   gap: 0.45rem;
 }
 
+/*
+Logout Loading Indicator
+  Animates the spinner shown while the user is being logged out.
+*/
 .logout-spinner {
   width: 14px;
   height: 14px;
@@ -206,6 +234,10 @@
   }
 }
 
+/*
+Mobile Navigation Menu
+  Styles the hamburger menu, mobile links, mobile auth actions, and mobile profile box.
+*/
 .mobile-menu {
   display: none;
 }
@@ -291,6 +323,10 @@
   cursor: not-allowed;
 }
 
+/*
+Responsive Navbar Behaviour
+  Hides desktop links and shows the mobile menu toggle on smaller screens.
+*/
 @media (max-width: 768px) {
   .navbar-links,
   .navbar-actions {

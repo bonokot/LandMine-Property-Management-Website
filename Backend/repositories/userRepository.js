@@ -3,6 +3,7 @@ import db from '../config/database.js';
 class UserRepository {
 
     static async registerUser(user) {
+        //uses a database transaction because registration affects more than one table.
         const connection = await db.getConnection();
 
         try {
@@ -25,7 +26,7 @@ class UserRepository {
 
             const userId = result.insertId;
 
-            // Insert the new user into a role-specific table
+            //insert the new user into a role-specific table
             switch (user.UserType) {
                 case 'Buyer':
                     await connection.execute(
@@ -111,6 +112,7 @@ class UserRepository {
         );
     }
 
+    //converts the general UserID into the matching BuyerID, SellerID, or AdminID.
     static async getRoleSpecificId(userId, userType) {
         let query = "";
 

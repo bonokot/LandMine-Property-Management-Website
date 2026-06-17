@@ -1,9 +1,17 @@
+/*
+Property Details Page Layout
+  Sets the page background, top spacing, and main content/sidebar grid.
+*/
 .property-details-page {
   background-color: var(--color-background);
   padding: 8rem 0 5rem;
   min-height: 100vh;
 }
 
+/*
+Back Link
+  Styles the navigation link that returns users to the previous listings page.
+*/
 .details-back-link {
   display: inline-flex;
   align-items: center;
@@ -28,6 +36,10 @@
   min-width: 0;
 }
 
+/*
+ Image Gallery
+  Styles the main property image, thumbnail grid, and selected thumbnail state.
+*/
 .details-gallery {
   background-color: var(--color-white);
   border-radius: var(--radius-xl);
@@ -76,6 +88,10 @@
   object-fit: cover;
 }
 
+/*
+Property Overview Card
+  Styles the listing title, property type, price, address, and feature summary.
+*/
 .details-content-card,
 .contact-card,
 .details-message {
@@ -129,6 +145,10 @@
   color: var(--color-secondary);
 }
 
+/*
+Property Features and Amenities
+  Displays key property details and amenities using cards and pill-style tags.
+*/
 .details-features {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -187,6 +207,10 @@
   font-size: 0.9rem;
 }
 
+/*
+Property Map Area
+  Styles the map placeholder or embedded map section shown on the details page.
+*/
 .map-placeholder {
   height: 260px;
   background-color: var(--color-surface);
@@ -201,6 +225,10 @@
   padding: 1rem;
 }
 
+/*
+Contact Sidebar
+  Keeps seller contact details visible beside the listing on larger screens.
+*/
 .details-sidebar {
   position: sticky;
   top: 100px;
@@ -211,6 +239,10 @@
   margin: 0 0 1.2rem;
 }
 
+/*
+Seller and Agency Information
+  Styles seller profile details, contact lines, and optional agency information.
+*/
 .seller-info {
   display: flex;
   align-items: center;
@@ -308,6 +340,10 @@
   color: var(--color-white);
 }
 
+/*
+Loading and Error States
+  Styles skeleton loading content and fallback messages when details cannot be loaded.
+*/
 .details-message {
   text-align: center;
 }
@@ -349,6 +385,10 @@
   }
 }
 
+/*
+Responsive Details Layout
+  Stacks the sidebar below the content and adjusts gallery heights on smaller screens.
+*/
 @media (max-width: 1050px) {
   .details-layout {
     grid-template-columns: 1fr;
@@ -395,6 +435,10 @@
   }
 }
 
+/*
+Save Property Button
+   Styles the save button, saved state, hover state, and disabled state.
+*/
 .save-property-btn {
   border: 1px solid var(--color-primary);
   background-color: var(--color-white);
@@ -420,6 +464,10 @@
   cursor: not-allowed;
 }
 
+/*
+Revised Contact Sidebar
+  Keeps seller contact details visible beside the listing on larger screens.
+*/
 .details-sidebar {
   display: grid;
   gap: 1rem;
@@ -512,6 +560,10 @@
   font-size: 0.9rem;
 }
 
+/*
+Inquiry Form
+  Allows buyers to send an inquiry message directly from the property page.
+*/
 .inquiry-box {
   border-top: 1px solid var(--color-light-border);
   margin-top: 1.3rem;

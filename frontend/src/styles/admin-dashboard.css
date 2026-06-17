@@ -1,9 +1,17 @@
+/*
+Admin Dashboard Layout
+  Sets the dashboard background, fixed-navbar spacing, and full-page height.
+*/
 .admin-dashboard-page {
   background-color: var(--color-background);
   padding: 8rem 0 5rem;
   min-height: 100vh;
 }
 
+/*
+Dashboard Header
+  Aligns the admin heading, description, and pending listing count card.
+*/
 .admin-dashboard-header {
   display: flex;
   justify-content: space-between;
@@ -48,6 +56,10 @@
   line-height: 1;
 }
 
+/*
+Admin Alerts
+  Displays dashboard-level error messages.
+*/
 .admin-alert {
   border-radius: var(--radius-md);
   padding: 0.95rem 1rem;
@@ -61,11 +73,19 @@
   border: 1px solid #f5b5b5;
 }
 
+/*
+Pending Listings Grid
+  Displays listing review cards in a vertical grid.
+*/
 .admin-listings-grid {
   display: grid;
   gap: 1.3rem;
 }
 
+/*
+Admin Listing Cards
+   Styles each pending listing card, including image, body content, price, and description.
+*/
 .admin-listing-card {
   display: grid;
   grid-template-columns: 290px 1fr;
@@ -137,6 +157,10 @@
   margin: 0 0 1rem;
 }
 
+/*
+Listing Metadata and Seller Details
+  Displays listing feature tags and seller information inside each review card.
+*/
 .admin-listing-meta {
   display: flex;
   flex-wrap: wrap;
@@ -180,6 +204,10 @@
   margin-top: 0.2rem;
 }
 
+/*
+Admin Listing Actions
+  Styles approve, reject, cancel, review, and disabled button states.
+*/
 .admin-listing-actions {
   display: flex;
   gap: 0.8rem;
@@ -231,6 +259,10 @@
   transform: none;
 }
 
+/*
+Dashboard Messages and Skeletons
+   Styles empty states, error states, and loading skeleton placeholders.
+*/
 .admin-message {
   background-color: var(--color-white);
   border: 1px solid var(--color-light-border);
@@ -273,6 +305,10 @@
   }
 }
 
+/*
+Rejection Modal
+   Styles the modal used by admins to enter a rejection reason.
+*/
 .reject-modal-backdrop {
   position: fixed;
   inset: 0;
@@ -326,6 +362,10 @@
   margin-top: 1rem;
 }
 
+/*
+Responsive Admin Dashboard
+  Stacks dashboard sections, cards, and actions on tablet and mobile screens.
+*/
 @media (max-width: 950px) {
   .admin-dashboard-header {
     flex-direction: column;
@@ -395,6 +435,10 @@
   background-color: #4a3f34;
 }
 
+/*
+Listing Status and Resubmission Indicators
+   Highlights new, pending, or resubmitted listings requiring admin attention.
+*/
 .admin-status-badge {
   position: absolute;
   top: 0.8rem;
@@ -430,6 +474,10 @@
   line-height: 1.5;
 }
 
+/*
+Payment Summary
+   Shows listing payment amount and paid/unpaid status on admin listing cards.
+*/
 .admin-payment-box {
   background-color: var(--color-surface);
   border: 1px solid var(--color-light-border);
@@ -473,6 +521,10 @@
   color: #b00020;
 }
 
+/*
+Admin Tools Panel
+  Styles quick admin tools such as settings and admin registration actions.
+*/
 .admin-tools-panel {
   background-color: var(--color-white);
   border: 1px solid var(--color-light-border);

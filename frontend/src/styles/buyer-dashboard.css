@@ -1,9 +1,17 @@
+/*
+Buyer Dashboard Layout
+  Sets the dashboard background, top spacing, and full-page height.
+*/
 .buyer-dashboard-page {
   background-color: var(--color-background);
   padding: 8rem 0 5rem;
   min-height: 100vh;
 }
 
+/*
+Dashboard Header and Actions
+  Aligns the buyer greeting, notification button, and browse listings button.
+*/
 .buyer-dashboard-header {
   display: flex;
   justify-content: space-between;
@@ -32,6 +40,10 @@
   flex-shrink: 0;
 }
 
+/*
+Buyer Notification Badge
+  Displays the number of buyer inquiry updates.
+*/
 .buyer-notification-btn {
   width: 48px;
   height: 48px;
@@ -85,6 +97,10 @@
   background-color: #4a3f34;
 }
 
+/*
+Buyer Stats
+  Shows saved property and inquiry counts in dashboard summary cards.
+*/
 .buyer-dashboard-stats-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(180px, 260px));
@@ -136,11 +152,19 @@
   margin: 0;
 }
 
+/*
+Saved Properties Section
+  Creates the main card section for properties saved by the buyer.
+*/
 .saved-properties-grid {
   display: grid;
   gap: 1.2rem;
 }
 
+/*
+Saved Property Cards
+  Styles saved listing images, titles, prices, addresses, and metadata tags.
+*/
 .saved-property-card {
   display: grid;
   grid-template-columns: 260px 1fr;
@@ -228,6 +252,10 @@
   margin: 0 0 1rem;
 }
 
+/*
+Saved Property Actions
+  Styles view-property and remove-from-saved buttons.
+*/
 .saved-property-actions {
   display: flex;
   align-items: center;
@@ -272,6 +300,10 @@
   cursor: not-allowed;
 }
 
+/*
+Buyer Dashboard Messages
+  Styles empty states, error states, and loading skeletons.
+*/
 .buyer-dashboard-message {
   background-color: var(--color-surface);
   border: 1px solid var(--color-light-border);
@@ -322,6 +354,10 @@
   }
 }
 
+/*
+Responsive Buyer Dashboard
+  Stacks dashboard cards and saved property layouts on smaller screens.
+*/
 @media (max-width: 950px) {
   .buyer-dashboard-header {
     flex-direction: column;

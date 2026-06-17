@@ -1,9 +1,17 @@
+/*
+Compare Page Layout
+  Sets the page background, fixed-navbar spacing, and overall page height.
+*/
 .compare-page {
   background-color: var(--color-background);
   padding: 8rem 0 5rem;
   min-height: 100vh;
 }
 
+/*
+Compare Header
+  Styles the page heading, description, and clear comparison button.
+*/
 .compare-header {
   display: flex;
   justify-content: space-between;
@@ -35,6 +43,10 @@
   cursor: pointer;
 }
 
+/*
+Empty and Error States
+  Displays fallback content when there are no properties to compare or an error occurs.
+*/
 .compare-empty {
   background-color: var(--color-white);
   border: 1px solid var(--color-light-border);
@@ -72,6 +84,10 @@
   color: #b00020;
 }
 
+/*
+Comparison Table Wrapper
+  Creates the scrollable table container used for side-by-side property comparison.
+*/
 .compare-table-wrapper {
   background-color: var(--color-white);
   border: 1px solid var(--color-light-border);
@@ -80,6 +96,10 @@
   overflow-x: auto;
 }
 
+/*
+Comparison Table Structure
+  Controls table sizing, fixed layout, cell spacing, borders, and text wrapping.
+*/
 .compare-table {
   width: 100%;
   border-collapse: separate;
@@ -88,6 +108,10 @@
   min-width: 760px;
 }
 
+/*
+Sticky Label Column
+  Keeps the left-side comparison labels visible during horizontal scrolling.
+*/
 .compare-label-column {
   width: 180px;
 }
@@ -96,6 +120,9 @@
   width: auto;
 }
 
+/*Property Header Cells
+  Styles each compared property's image, title, details link, and remove button.
+*/
 .compare-table th,
 .compare-table td {
   border-bottom: 1px solid var(--color-light-border);
@@ -183,6 +210,10 @@
   cursor: pointer;
 }
 
+/*
+Responsive Compare Layout
+  Stacks header actions and improves usability on smaller screens.
+*/
 @media (max-width: 768px) {
   .compare-page {
     padding-top: 7rem;

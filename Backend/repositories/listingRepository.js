@@ -2,6 +2,7 @@ import db from '../config/database.js';
 
 class ListingRepository {
     static async getSellerByUserId(userId) {
+        //converts the logged-in user's UserID into a SellerID
         const [rows] = await db.execute(
             `
             SELECT SellerID
@@ -15,6 +16,7 @@ class ListingRepository {
     }
 
     static async getTierById(tierId) {
+        //fetches the listing tier so its price can be used for payment record creation.
         const [rows] = await db.execute(
             `
             SELECT TierID, Name, Price, Duration, Featured
@@ -28,6 +30,7 @@ class ListingRepository {
     }
 
     static async getSellerAgencyLink(sellerId, agencyId) {
+        //checks if a seller is linked to a selected agency.
         const [rows] = await db.execute(
             `
             SELECT SellerID, AgencyID
@@ -42,6 +45,7 @@ class ListingRepository {
     }
 
     static async countAmenitiesByIds(amenityIds = []) {
+        //validates how many submitted amenity IDs exist in the database
         if (!amenityIds.length) {
             return 0;
         }
@@ -63,9 +67,11 @@ class ListingRepository {
     static async createListing({ listing, amenities = [], media = [] }) {
         const connection = await db.getConnection();
 
+        //uses a transaction because several related tables are updated
         try {
             await connection.beginTransaction();
 
+            //inserts the main listing into PropertyListing
             const [result] = await connection.execute(
                 `
                 INSERT INTO PropertyListing 
@@ -106,6 +112,7 @@ class ListingRepository {
 
             const listingId = result.insertId;
 
+            //create a payment record immediately after the listing is created
             await connection.execute(
                 `
                 INSERT INTO Payment
@@ -124,6 +131,7 @@ class ListingRepository {
                 ]
             );
 
+            //inserts selected amenities into PropertyAmenity, linking amenities to the listing
             if (amenities.length) {
                 const amenityValues = amenities.map((amenityId) => [
                     listingId,
@@ -140,6 +148,7 @@ class ListingRepository {
                 );
             }
 
+            //inserts uploaded media into Media
             if (media.length) {
                 const mediaValues = media.map((m, index) => [
                     listingId,
@@ -177,6 +186,7 @@ class ListingRepository {
     }
 
     static async getListings(filters = {}) {
+        //public listings must be approved, paid, available, and not soft deleted before being shown.
         const conditions = [
             `pl.Status = 'Approved'`,
             `p.PaymentStatus = 'Paid'`,
@@ -184,6 +194,7 @@ class ListingRepository {
             `pl.IsDeleted = FALSE`
         ];
 
+        //build SQL conditions dynamically based on filters
         const queryParams = [];
 
         const safeLimit = Number.isInteger(Number(filters.limit))
@@ -193,7 +204,8 @@ class ListingRepository {
         const safeOffset = Number.isInteger(Number(filters.offset))
             ? Number(filters.offset)
             : 0;
-
+        
+        //supports search by address
         if (filters.search && filters.search.trim()) {
             conditions.push(`LOWER(pl.Address) LIKE LOWER(?)`);
             queryParams.push(`%${filters.search.trim()}%`);
@@ -248,6 +260,8 @@ class ListingRepository {
             queryParams.push(filters.amenities.length);
         }
 
+        //orders featured listings first
+        //applies pagination using limit and offset
         const query = `
             SELECT
                 pl.ListingID,
@@ -312,6 +326,7 @@ class ListingRepository {
     }
 
     static async getListingBase(listingId) {
+        //fetches the public listing details together with seller, tier, payment, and optional agency information
         const query = `
             SELECT
                 pl.ListingID,
@@ -375,6 +390,7 @@ class ListingRepository {
     }
 
     static async getListingMedia(listingId) {
+        //fetches all media for a listing, ordering the primary image first
         const query = `
             SELECT
                 MediaID,
@@ -397,6 +413,7 @@ class ListingRepository {
     }
 
     static async getListingAmenities(listingId) {
+        //return the full amenity details linked to a listing
         const query = `
             SELECT
                 a.AmenityID,
@@ -417,6 +434,7 @@ class ListingRepository {
     }
 
     static async getListingToUpdate(listingId) {
+        //retrieves ownership and status information needed before allowing listing changes
         const query = `
             SELECT
                 pl.ListingID,
@@ -445,9 +463,11 @@ class ListingRepository {
     static async updateFullListing(listingId, payload) {
         const connection = await db.getConnection();
 
+        //uses a transaction because listing, amenities, and media can all be updated
         try {
             await connection.beginTransaction();
 
+            //only allows specific listing fields to be updated
             const allowedFields = [
                 "TierID",
                 "Title",
@@ -473,12 +493,14 @@ class ListingRepository {
                 }
             }
 
+            //sets the listing back to Pending and clears previous approval data
             updates.push(`Status = 'Pending'`);
             updates.push(`ApprovedBy = NULL`);
             updates.push(`ApprovedAt = NULL`);
             updates.push(`RejectionReason = NULL`);
             updates.push(`LastSubmittedAt = NOW()`);
 
+            //increments resubmission count when applicable
             if (payload.IsResubmission) {
                 updates.push(`ResubmissionCount = ResubmissionCount + 1`);
             }
@@ -496,6 +518,7 @@ class ListingRepository {
                 );
             }
 
+            //replaces amenities if Amenities is included
             if (payload.Amenities !== undefined) {
                 await connection.execute(
                     `
@@ -522,6 +545,7 @@ class ListingRepository {
                 }
             }
 
+            //Replaces media if Media is included in the changes
             if (payload.Media !== undefined) {
                 await connection.execute(
                     `
@@ -567,11 +591,13 @@ class ListingRepository {
     }
 
     static async deleteListing(listingId) {
+        //soft deletes the listing and removes saved-property references without permanently deleting the listing record
         const connection = await db.getConnection();
 
         try {
             await connection.beginTransaction();
 
+            //Soft deletes the listing
             await connection.execute(
                 `
                 UPDATE PropertyListing
@@ -583,6 +609,7 @@ class ListingRepository {
                 [listingId]
             );
 
+            //removes the listing from saved properties
             await connection.execute(
                 `
                 DELETE FROM SavedProperty
@@ -601,6 +628,9 @@ class ListingRepository {
     }
 
     static async getListingsBySellerId(sellerId) {
+        //fetches all listings belonging to a specific seller
+
+        //includes listings regardless of public approval/payment status
         const query = `
             SELECT
                 pl.ListingID,
@@ -832,6 +862,7 @@ class ListingRepository {
     }
 
     static async getEditableListingBase(listingId) {
+        //fetches listing data for editing, including records that may not be publicly visible
         const query = `
             SELECT
                 pl.ListingID,
@@ -910,6 +941,7 @@ class ListingRepository {
     }
 
     static async softDeleteListing(listingId, sellerId) {
+        //seller-specific soft delete that only affects listings owned by the logged-in seller
         const query = `
             UPDATE PropertyListing
             SET

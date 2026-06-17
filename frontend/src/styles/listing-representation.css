@@ -1,9 +1,17 @@
+/*
+Listing Representation Page Layout
+  Sets the page background, top spacing, and full-page height.
+*/
 .listing-representation-page {
   background-color: var(--color-background);
   padding: 8rem 0 5rem;
   min-height: 100vh;
 }
 
+/*
+ Representation Header
+  Styles the page title and explanation before the seller chooses how to list.
+*/
 .representation-header {
   max-width: 760px;
   margin-bottom: 2rem;
@@ -32,6 +40,10 @@
   font-weight: 800;
 }
 
+/*
+Representation Options
+  Displays the independent listing and agency listing choices as selectable cards.
+*/
 .representation-options {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -72,6 +84,10 @@
   margin: 0;
 }
 
+/*
+Agency Selection Panel
+  Shows available agencies when the seller chooses agency-assisted listing.
+*/
 .agency-selection-panel {
   background-color: var(--color-white);
   border: 1px solid var(--color-light-border);
@@ -100,6 +116,10 @@
   padding-right: 0.3rem;
 }
 
+/*
+Agency Cards
+  Styles individual agency options, hover effects, and selected agency state.
+*/
 .agency-card {
   border: 2px solid var(--color-light-border);
   background-color: var(--color-surface);
@@ -145,6 +165,10 @@
   justify-content: flex-end;
 }
 
+/*
+Continue Action
+  Styles the button used to proceed to the listing creation form.
+*/
 .continue-listing-btn {
   border: none;
   background-color: var(--color-primary);
@@ -168,6 +192,10 @@
   transform: none;
 }
 
+/*
+Responsive Representation Layout
+  Stacks option cards and agency cards on smaller screens.
+*/
 @media (max-width: 950px) {
   .representation-options {
     grid-template-columns: 1fr;

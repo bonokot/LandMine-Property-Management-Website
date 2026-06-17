@@ -62,6 +62,7 @@ class ListingService {
         const userId = this.getUserId(user);
         const userType = this.getUserType(user);
 
+        //confirm that the logged-in user exists and is a seller
         if (!user || userType !== "Seller") {
             throw new Error("Only sellers are permitted to upload listings.");
         }
@@ -72,8 +73,10 @@ class ListingService {
             throw new Error("Only sellers are permitted to upload listings.");
         }
 
+        //convert userID into a sellerID
         const SellerID = seller.SellerID;
 
+        //extracts important listing fields from the payload.
         const {
             TierID,
             Title,
@@ -92,6 +95,7 @@ class ListingService {
         const Amenities = this.parseIdArray(payload.Amenities || payload.amenities);
         const Media = this.parseMediaArray(payload.Media || payload.media);
 
+        //validate required fields
         if (!TierID) {
             throw new Error("Listing tier is required.");
         }
@@ -124,10 +128,12 @@ class ListingService {
             "Commercial"
         ];
 
+        //validate the property type
         if (!allowedPropertyTypes.includes(PropertyType)) {
             throw new Error("Invalid property type selected.");
         }
 
+        //handle Vacant Land differently by setting bedrooms and bathrooms to 0
         const isVacantLand = PropertyType === "Vacant Land";
 
         if (!isVacantLand && (NumBedrooms === undefined || NumBedrooms === "")) {
@@ -138,12 +144,14 @@ class ListingService {
             throw new Error("Number of bathrooms is required.");
         }
 
+        //confirms that the selected listing tier exists
         const tier = await ListingRepository.getTierById(Number(TierID));
 
         if (!tier) {
             throw new Error("Invalid listing tier selected.");
         }
 
+        //if an agency is used, confirms the seller is linked to the selected agency
         if (AgencyID) {
             const agencyLink = await ListingRepository.getSellerAgencyLink(
                 SellerID,
@@ -155,12 +163,14 @@ class ListingService {
             }
         }
 
+        //require at least one uploaded media file
         if (!Media.length) {
             throw new Error("At least one media file is required.");
         }
 
         const primaryCount = Media.filter((m) => m.isPrimary).length;
 
+        //ensures only one primary image exists
         if (primaryCount > 1) {
             throw new Error("Only one primary image is allowed.");
         }
@@ -169,6 +179,7 @@ class ListingService {
             Media[0].isPrimary = true;
         }
 
+        //validates amenity IDs before saving
         if (Amenities.length) {
             const validAmenityCount = await ListingRepository.countAmenitiesByIds(
                 Amenities
@@ -179,6 +190,7 @@ class ListingService {
             }
         }
 
+        //send a clean, converted listing object to the repository
         return await ListingRepository.createListing({
             listing: {
                 SellerID,
@@ -202,6 +214,7 @@ class ListingService {
     }
 
     static async getListings(query) {
+        //extracts filter values from req.query
         const {
             search,
             location,
@@ -219,6 +232,7 @@ class ListingService {
         const safeLimit = Math.min(Number(limit) || 10, 50);
         const safePage = Math.max(Number(page) || 1, 1);
 
+        //converts numeric query values into numbers
         const filters = {
             search: search || location || null,
             minPrice: minPrice ? Number(minPrice) : null,
@@ -232,6 +246,7 @@ class ListingService {
             limit: safeLimit
         };
 
+        //sends a clean filter object to the repository
         return await ListingRepository.getListings(filters);
     }
 
@@ -239,35 +254,42 @@ class ListingService {
         const userId = this.getUserId(user);
         const userType = this.getUserType(user);
 
+        //confirms that the logged-in user is a seller.
         if (!user || userType !== "Seller") {
             throw new Error("Only sellers can view seller dashboard listings.");
         }
 
+        //converts UserID into SellerID
         const seller = await ListingRepository.getSellerByUserId(userId);
 
         if (!seller) {
             throw new Error("Seller profile could not be found.");
         }
 
+        //retrieves listings belonging only to that seller
         return await ListingRepository.getListingsBySellerId(seller.SellerID);
     }
 
     static async getListing(listingId) {
+        //validates that the listing ID is valid
         if (!listingId || isNaN(listingId)) {
             throw new Error("The listing ID provided is invalid.");
         }
 
+        //fetches the base listing first
         const listing = await ListingRepository.getListingBase(Number(listingId));
 
         if (!listing) {
             return null;
         }
 
+        //fetches media and amenities in parallel
         const [media, amenities] = await Promise.all([
             ListingRepository.getListingMedia(Number(listingId)),
             ListingRepository.getListingAmenities(Number(listingId))
         ]);
 
+        //combines base listing, media, and amenities into one response object
         return {
             ...listing,
             Media: media,
@@ -276,6 +298,7 @@ class ListingService {
     }
 
     static async getEditableListing(listingId, user) {
+        //validates the listing ID
         if (!listingId || isNaN(listingId)) {
             throw new Error("The listing ID provided is invalid.");
         }
@@ -283,10 +306,12 @@ class ListingService {
         const userId = this.getUserId(user);
         const userType = this.getUserType(user);
 
+        //confirms that the logged-in user is a seller
         if (!user || userType !== "Seller") {
             throw new Error("Only sellers can edit listings.");
         }
 
+        //fetches the editable listing
         const listing = await ListingRepository.getEditableListingBase(
             Number(listingId)
         );
@@ -295,15 +320,18 @@ class ListingService {
             throw new Error("Listing could not be found.");
         }
 
+        //checks that the listing belongs to the logged-in seller
         if (listing.UserID !== userId) {
             throw new Error("Unauthorized seller.");
         }
 
+        //fetches media and amenities in parallel
         const [media, amenities] = await Promise.all([
             ListingRepository.getListingMedia(Number(listingId)),
             ListingRepository.getListingAmenities(Number(listingId))
         ]);
-
+        
+        //returns the complete editable listing object
         return {
             ...listing,
             Media: media,
@@ -312,6 +340,7 @@ class ListingService {
     }
 
     static async updateListing(listingId, user, payload) {
+        //validates the listing ID
         if (!listingId || isNaN(listingId)) {
             throw new Error("The listing ID provided is invalid.");
         }
@@ -319,10 +348,12 @@ class ListingService {
         const userId = this.getUserId(user);
         const userType = this.getUserType(user);
 
+        //confirms that only sellers can update listings
         if (!user || userType !== "Seller") {
             throw new Error("Only sellers can update listings.");
         }
 
+        //fetches the current listing to check status and ownership
         const listing = await ListingRepository.getListingToUpdate(
             Number(listingId)
         );
@@ -331,6 +362,7 @@ class ListingService {
             throw new Error("The listing was not found.");
         }
 
+        //Prevents sellers from updating other sellers’ listings
         if (listing.UserID !== userId) {
             throw new Error("Unauthorized seller.");
         }
@@ -339,6 +371,7 @@ class ListingService {
             ...payload
         };
 
+        //determines whether an approved/rejected listing should return to pending
         const shouldReturnToPending =
             listing.Status === "Approved" || listing.Status === "Rejected";
 
@@ -346,6 +379,7 @@ class ListingService {
         updatePayload.IsResubmission =
             listing.Status === "Approved" || listing.Status === "Rejected";
 
+        //validates fields only if they are included in the update
         if (updatePayload.Title !== undefined && !updatePayload.Title.trim()) {
             throw new Error("Listing title is required.");
         }
@@ -370,7 +404,8 @@ class ListingService {
         ) {
             throw new Error("Listing address is required.");
         }
-
+        
+        //validate property type against the allowed list
         const allowedPropertyTypes = [
             "House",
             "Apartment",
@@ -386,6 +421,7 @@ class ListingService {
             throw new Error("Invalid property type selected.");
         }
 
+        //parses and validates updated amenities
         if (updatePayload.Amenities !== undefined) {
             updatePayload.Amenities = this.parseIdArray(updatePayload.Amenities);
 
@@ -401,6 +437,7 @@ class ListingService {
             }
         }
 
+        //parses and validates updated media
         if (updatePayload.Media !== undefined) {
             updatePayload.Media = this.parseMediaArray(updatePayload.Media);
 
@@ -419,6 +456,7 @@ class ListingService {
             }
         }
 
+        //validate updated tier ID
         if (updatePayload.TierID !== undefined && updatePayload.TierID !== "") {
             const tier = await ListingRepository.getTierById(
                 Number(updatePayload.TierID)
@@ -431,6 +469,7 @@ class ListingService {
             updatePayload.TierID = Number(updatePayload.TierID);
         }
 
+        //validate agency selection if agency is changed
         if (
             updatePayload.AgencyID !== undefined &&
             updatePayload.AgencyID !== ""
@@ -491,18 +530,22 @@ class ListingService {
             updatePayload.NumParkings = Number(updatePayload.NumParkings);
         }
 
+        //handle Vacant Land by forcing bedrooms and bathrooms to 0
         if (updatePayload.PropertyType === "Vacant Land") {
             updatePayload.NumBedrooms = 0;
             updatePayload.NumBathrooms = 0;
         }
 
+        //fetch old media before replacing images
         const oldMedia =
             updatePayload.Media !== undefined
                 ? await ListingRepository.getListingMedia(Number(listingId))
                 : [];
 
+        //update the listing through the repository
         await ListingRepository.updateFullListing(Number(listingId), updatePayload);
 
+        //delete old media
         if (updatePayload.Media !== undefined && oldMedia.length) {
             await cleanupFilePaths(oldMedia.map((media) => media.Url));
         }
@@ -515,6 +558,7 @@ class ListingService {
     }
 
     static async deleteListing(listingId, user) {
+        //validates the listing ID
         if (!listingId || isNaN(listingId)) {
             throw new Error("The provided listing ID is invalid.");
         }
@@ -530,9 +574,11 @@ class ListingService {
             throw new Error("The listing could not be found.");
         }
 
+        //fetches listing ownership information
         const isOwner = listing.UserID === userId;
         const isAdmin = userType === "Admin";
 
+        //allows deletion if the user is the owner or an admin
         if (!isOwner && !isAdmin) {
             throw new Error("Unauthorized user.");
         }
@@ -769,6 +815,7 @@ class ListingService {
     }
 
     static async removeListing(listingId, user) {
+        
         if (!listingId || isNaN(listingId)) {
             throw new Error("Invalid listing ID.");
         }

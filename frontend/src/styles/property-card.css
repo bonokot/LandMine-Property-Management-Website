@@ -1,4 +1,8 @@
-/*styling for the card*/
+/*
+Property Card Container
+  Styles the main listing card, including background, rounded corners,
+  shadow, overflow handling, and hover animation.
+*/
 .property-card {
   background-color: var(--color-white);
   border-radius: var(--radius-xl);
@@ -7,14 +11,16 @@
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
-/*move card slightly upward and and increase shadow when hovering above*/
 .property-card:hover {
   transform: translateY(-6px);
   box-shadow: var(--shadow-lg);
 }
 
-/*controls the image area of the card
-ensure position is relative as there will be other elements displayed on top of image*/
+/*
+Property Image Area
+  Controls the image wrapper, image sizing, zoom-on-hover effect,
+  and badges placed over the image.
+*/
 .property-card-image-wrapper {
   position: relative;
   height: 230px;
@@ -22,7 +28,6 @@ ensure position is relative as there will be other elements displayed on top of 
   overflow: hidden;
 }
 
-/*ensures the image fills the image area without distortion*/
 .property-card-image-wrapper img {
   width: 100%;
   height: 100%;
@@ -30,12 +35,10 @@ ensure position is relative as there will be other elements displayed on top of 
   transition: transform 0.45s ease;
 }
 
-/*zooms in on image slightly when the user hovers on the card*/
 .property-card:hover .property-card-image-wrapper img {
   transform: scale(1.06);
 }
 
-/*small badges displayed on top of the image*/
 .property-badge, .property-tier {
   position: absolute;
   top: 1rem;
@@ -45,21 +48,22 @@ ensure position is relative as there will be other elements displayed on top of 
   font-weight: 800;
 }
 
-/*"Featured" badge appears on the left*/
 .property-badge {
   left: 1rem;
   background-color: var(--color-secondary);
   color: var(--color-white);
 }
 
-/*badge showing the lsiting tier appears on the right*/
 .property-tier {
   right: 1rem;
   background-color: rgba(255, 255, 255, 0.92);
   color: var(--color-primary);
 }
 
-/*adds spacing inside the card below the image*/
+/*
+Property Card Body
+  Styles the price, title, location, description, and internal spacing.
+*/
 .property-card-body {
   padding: 1.4rem;
 }
@@ -111,8 +115,10 @@ ensure position is relative as there will be other elements displayed on top of 
   overflow: hidden;
 }
 
-/*displays the number of bedrooms, bathrooms, and parkings in a single line,
-with wrap allowing them to move to the next line on smaller screens*/
+/*
+Property Features
+  Displays bedroom, bathroom, parking, and other listing features in a flexible row.
+*/
 .property-features {
   display: flex;
   flex-wrap: wrap;
@@ -135,7 +141,10 @@ with wrap allowing them to move to the next line on smaller screens*/
   font-size: 1.15rem;
 }
 
-/*styling for the bottom section of the card*/
+/*
+Save and Compare Actions
+  Styles the save button, saved state, disabled state, and compare button.
+*/
 .property-card-footer {
   border-top: 1px solid var(--color-light-border);
   padding-top: 1rem;
@@ -185,6 +194,10 @@ with wrap allowing them to move to the next line on smaller screens*/
   cursor: not-allowed;
 }
 
+/*
+Title Row Layout
+  Keeps the property title and save button aligned without breaking the card layout.
+*/
 .property-card-title-row {
   display: flex;
   align-items: flex-start;
@@ -215,6 +228,9 @@ with wrap allowing them to move to the next line on smaller screens*/
   color: var(--color-white);
 }
 
+/*
+Styles the compare button
+*/
 .compare-property-btn {
   border: 1px solid var(--color-primary);
   background-color: var(--color-white);
