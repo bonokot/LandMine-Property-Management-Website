@@ -1,3 +1,4 @@
+//model for the user table
 export default class User {
     constructor({
         UserID = null,
